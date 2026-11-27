@@ -8,7 +8,11 @@ import frc.robot.subsystems.elevator.ElevatorManualComand;
 import frc.robot.subsystems.elevator.Elevator_constants;
 
 /**
- * Control del piloto (Xbox en el puerto 0 del Driver Station).
+ * Control del piloto en el puerto 0 del Driver Station.
+ *
+ * Logitech F310 / F710: pon el switch de atrás (o de arriba) en "X" (modo XInput).
+ * Así el control se comporta igual que uno de Xbox y los botones A/B/X/Y, LB y
+ * Start de este archivo coinciden. En modo "D" los números de botón cambian y no funcionaría.
  *
  * Aquí viven TODOS los botones. RobotContainer solo crea los subsistemas y se los pasa.
  * Cuando el tanque tenga código, se agrega un método configureTank(...) igual.
