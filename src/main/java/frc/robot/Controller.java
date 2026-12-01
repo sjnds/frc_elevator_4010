@@ -1,46 +1,56 @@
 package frc.robot;
 
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.elevator.Elevator;
-import frc.robot.subsystems.elevator.ElevatorComand;
-import frc.robot.subsystems.elevator.ElevatorManualComand;
-import frc.robot.subsystems.elevator.Elevator_constants;
+import frc.robot.subsystems.elevator.ElevatorHeight;
+import frc.robot.subsystems.tanque.Tank;
 
 /**
- * Control del piloto en el puerto 0 del Driver Station.
+ * Control del piloto en el puerto 0 del Driver Station. Aquí viven TODOS los botones.
  *
- * Logitech F310 / F710: pon el switch de atrás (o de arriba) en "X" (modo XInput).
- * Así el control se comporta igual que uno de Xbox y los botones A/B/X/Y, LB y
- * Start de este archivo coinciden. En modo "D" los números de botón cambian y no funcionaría.
+ * Logitech F310 / F710: switch en "X" (modo XInput) para que se comporte como Xbox.
  *
- * Aquí viven TODOS los botones. RobotContainer solo crea los subsistemas y se los pasa.
- * Cuando el tanque tenga código, se agrega un método configureTank(...) igual.
+ * <pre>
+ * Stick izquierdo (arriba/abajo)  avanzar / retroceder
+ * Stick derecho (izq/der)         girar
+ * A / B / Y                       elevador ABAJO / MEDIO / ARRIBA
+ * Gatillo derecho / izquierdo     elevador manual subir / bajar
+ * Start                           re-zerear elevador (solo con el carro abajo)
+ * </pre>
  */
 public class Controller {
 
   public static final int DRIVER_PORT = 0;
+  private static final double TRIGGER_THRESHOLD = 0.1;
 
   private final CommandXboxController driver = new CommandXboxController(DRIVER_PORT);
 
-  public Controller(Elevator elevator) {
+  public Controller(Elevator elevator, Tank tank) {
+    configureTank(tank);
     configureElevator(elevator);
   }
 
-  private void configureElevator(Elevator elevator) {
-    // Alturas fijas
-    driver.a().onTrue(new ElevatorComand(elevator, Elevator_constants.POSITION_BOTTOM));
-    driver.b().onTrue(new ElevatorComand(elevator, Elevator_constants.POSITION_MIDDLE));
-    driver.y().onTrue(new ElevatorComand(elevator, Elevator_constants.POSITION_TOP));
-
-    // Manual: mantener LB y mover el stick izquierdo (arriba = subir)
-    driver.leftBumper().whileTrue(new ElevatorManualComand(elevator, () -> -driver.getLeftY()));
-
-    // Re-zerear (solo con el elevador abajo). Funciona incluso deshabilitado.
-    driver.start().onTrue(Commands.runOnce(elevator::zeroEncoder, elevator).ignoringDisable(true));
+  private void configureTank(Tank tank) {
+    tank.setDefaultCommand(tank.arcadeDrive(() -> -driver.getLeftY(), () -> -driver.getRightX()));
   }
 
-  /** Por si otro código necesita leer el control directamente. */
+  private void configureElevator(Elevator elevator) {
+    driver.a().onTrue(elevator.goTo(ElevatorHeight.ABAJO));
+    driver.b().onTrue(elevator.goTo(ElevatorHeight.MEDIO));
+    driver.y().onTrue(elevator.goTo(ElevatorHeight.ARRIBA));
+
+    // Gatillos: así el manual del elevador no choca con los sticks del tanque.
+    Trigger manual =
+        driver
+            .rightTrigger(TRIGGER_THRESHOLD)
+            .or(driver.leftTrigger(TRIGGER_THRESHOLD));
+    manual.whileTrue(
+        elevator.manual(() -> driver.getRightTriggerAxis() - driver.getLeftTriggerAxis()));
+
+    driver.start().onTrue(elevator.zero());
+  }
+
   public CommandXboxController getDriver() {
     return driver;
   }
