@@ -1,87 +1,191 @@
 package frc.robot.subsystems.elevator;
 
-import static frc.robot.subsystems.elevator.Elevator_constants.*;
-
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.filter.Debouncer;
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.Mechanism2d;
+import edu.wpi.first.wpilibj.smartdashboard.MechanismLigament2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj.util.Color8Bit;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import java.util.function.DoubleSupplier;
 
-/** Subsistema del elevador (mismo estilo que Tank del mentor). */
+/**
+ * Subsistema del elevador: SOLO lógica. No sabe si hay SPARK MAX, TalonFX o simulación.
+ *
+ * Cada 20 ms: lee el IO, avanza un perfil trapezoidal (sube suave, sin tirones), calcula el
+ * feedforward y le manda al controlador el siguiente punto. El PID corre dentro del SPARK MAX
+ * a 1 kHz; el roboRIO solo genera la trayectoria.
+ */
 public class Elevator extends SubsystemBase {
 
+  private enum Mode {
+    PROFILED,
+    MANUAL,
+    STOPPED_BY_FAULT
+  }
+
   private final ElevatorIO io;
-  private double targetRot = 0.0;
-  private boolean stalled = false;
+  private final ElevatorConfig cfg;
+  private final ElevatorIO.ElevatorIOInputs inputs = new ElevatorIO.ElevatorIOInputs();
 
-  /** Detecta atasco: corriente alta + casi sin moverse durante STALL_TIME_S segundos. */
-  private final Debouncer stallDebouncer =
-      new Debouncer(STALL_TIME_S, Debouncer.DebounceType.kRising);
+  private final TrapezoidProfile profile;
+  private TrapezoidProfile.State setpoint = new TrapezoidProfile.State();
+  private TrapezoidProfile.State goal = new TrapezoidProfile.State();
 
-  public Elevator(ElevatorIO io) {
+  private Mode mode = Mode.PROFILED;
+  private double manualVolts = 0.0;
+  private final Debouncer stallDebouncer;
+
+  /** Dibujo del elevador para la simulación y los dashboards (Elevador/Mecanismo). */
+  private final Mechanism2d mechanism = new Mechanism2d(1.0, 2.0);
+  private final MechanismLigament2d carriage;
+  private final MechanismLigament2d goalMarker;
+
+  /** true cuando el carro está dentro de la tolerancia del objetivo. Úsalo en comandos. */
+  public final Trigger atGoal = new Trigger(this::isAtGoal);
+
+  public Elevator(ElevatorIO io, ElevatorConfig cfg) {
     this.io = io;
+    this.cfg = cfg;
+    this.profile =
+        new TrapezoidProfile(
+            new TrapezoidProfile.Constraints(cfg.maxVelocityMps(), cfg.maxAccelerationMps2()));
+    this.stallDebouncer = new Debouncer(cfg.stallTimeSeconds(), Debouncer.DebounceType.kRising);
+
+    carriage =
+        mechanism
+            .getRoot("base", 0.4, 0.1)
+            .append(new MechanismLigament2d("carro", 0.05, 90, 10, new Color8Bit(255, 160, 0)));
+    goalMarker =
+        mechanism
+            .getRoot("objetivo", 0.6, 0.1)
+            .append(new MechanismLigament2d("objetivo", 0.05, 90, 4, new Color8Bit(0, 200, 255)));
+    SmartDashboard.putData("Elevador/Mecanismo", mechanism);
   }
 
-  /** Ir a una posición (rotaciones). Se recorta a los límites por seguridad. */
-  public void setTarget(double positionRot) {
-    if (stalled) {
+  // =================== Comandos (fábricas) ===================
+
+  /** Ir a una altura con nombre y terminar al llegar. */
+  public Command goTo(ElevatorHeight height) {
+    return goTo(height.meters).withName("Elevador a " + height);
+  }
+
+  /** Ir a una altura en metros y terminar al llegar. */
+  public Command goTo(double heightMeters) {
+    return runOnce(() -> setGoal(heightMeters)).andThen(Commands.waitUntil(atGoal));
+  }
+
+  /** Para el autónomo o para revisar en otros comandos. */
+  public double getHeightMeters() {
+    return inputs.positionMeters;
+  }
+
+  /** Manual mientras dure el comando; al terminar sostiene donde quedó. */
+  public Command manual(DoubleSupplier percent) {
+    return runEnd(
+            () -> {
+              mode = Mode.MANUAL;
+              manualVolts =
+                  MathUtil.applyDeadband(percent.getAsDouble(), 0.1) * cfg.manualMaxVolts();
+            },
+            this::holdCurrentPosition)
+        .withName("Elevador manual");
+  }
+
+  /** Marca la posición actual como el fondo. Solo con el carro abajo. */
+  public Command zero() {
+    return runOnce(
+            () -> {
+              io.resetPosition(cfg.minHeightMeters());
+              resetProfileTo(cfg.minHeightMeters());
+              mode = Mode.PROFILED;
+            })
+        .ignoringDisable(true)
+        .withName("Elevador zero");
+  }
+
+  // =================== Lógica interna ===================
+
+  private void setGoal(double heightMeters) {
+    if (mode == Mode.STOPPED_BY_FAULT) {
       return;
     }
-    targetRot = MathUtil.clamp(positionRot, MIN_POSITION_ROT, MAX_POSITION_ROT);
-    io.setPosition(targetRot, kG_VOLTS);
+    goal = new TrapezoidProfile.State(cfg.clampHeight(heightMeters), 0.0);
+    mode = Mode.PROFILED;
   }
 
-  /** Mover a mano. percent va de -1 a 1 (por ejemplo, el joystick). */
-  public void manual(double percent) {
-    if (stalled) {
-      io.stop();
-      return;
+  private void holdCurrentPosition() {
+    if (mode != Mode.STOPPED_BY_FAULT) {
+      resetProfileTo(inputs.positionMeters);
+      mode = Mode.PROFILED;
     }
-    double volts = MathUtil.applyDeadband(percent, 0.1) * MANUAL_MAX_VOLTS + kG_VOLTS;
-    io.setVoltage(volts); // los soft limits del SPARK siguen activos en manual
   }
 
-  /** Quedarse donde está (se usa al soltar el modo manual). */
-  public void holdCurrentPosition() {
-    setTarget(io.getPositionRot());
+  private void resetProfileTo(double positionMeters) {
+    setpoint = new TrapezoidProfile.State(positionMeters, 0.0);
+    goal = new TrapezoidProfile.State(positionMeters, 0.0);
   }
 
-  public boolean atTarget() {
-    return Math.abs(io.getPositionRot() - targetRot) < TOLERANCE_ROT;
+  private boolean isAtGoal() {
+    return Math.abs(inputs.positionMeters - goal.position) < cfg.toleranceMeters();
   }
 
-  /** Marca la posición actual como 0. Úsalo solo con el elevador hasta abajo. */
-  public void zeroEncoder() {
-    io.resetEncoder(0.0);
-    targetRot = 0.0;
-    stalled = false;
-  }
-
-  public double getPositionRot() {
-    return io.getPositionRot();
+  /** Feedforward clásico de elevador: kS*signo(v) + kG + kV*v + kA*a. */
+  private double feedforward(double velocity, double acceleration) {
+    return cfg.kS() * Math.signum(velocity)
+        + cfg.kG()
+        + cfg.kV() * velocity
+        + cfg.kA() * acceleration;
   }
 
   @Override
   public void periodic() {
-    // Se llama cada 20 ms: aquí solo se lee y se revisa seguridad, nada que tarde.
-    boolean highCurrentNoMovement =
-        io.getLeaderCurrentAmps() > STALL_CURRENT_AMPS
-            && Math.abs(io.getVelocityRpm()) < STALL_VELOCITY_RPM;
-    if (stallDebouncer.calculate(highCurrentNoMovement) && !stalled) {
-      stalled = true;
-      io.stop();
-      DriverStation.reportWarning("Elevador atascado: motores apagados. Revisa y re-zerea.", false);
+    io.updateInputs(inputs);
+
+    // Deshabilitado: el objetivo sigue al carro para que al habilitar no dé un brinco.
+    if (DriverStation.isDisabled()) {
+      resetProfileTo(inputs.positionMeters);
+      if (mode == Mode.MANUAL) {
+        mode = Mode.PROFILED;
+      }
     }
 
-    SmartDashboard.putNumber("Elevador/Posicion (rot)", io.getPositionRot());
-    SmartDashboard.putNumber("Elevador/Objetivo (rot)", targetRot);
-    SmartDashboard.putNumber("Elevador/Error (rot)", targetRot - io.getPositionRot());
-    SmartDashboard.putNumber("Elevador/Velocidad (rpm)", io.getVelocityRpm());
-    SmartDashboard.putNumber("Elevador/Corriente lider (A)", io.getLeaderCurrentAmps());
-    SmartDashboard.putNumber("Elevador/Corriente follower (A)", io.getFollowerCurrentAmps());
-    SmartDashboard.putNumber("Elevador/Volts", io.getAppliedVolts());
-    SmartDashboard.putBoolean("Elevador/En objetivo", atTarget());
-    SmartDashboard.putBoolean("Elevador/Atascado", stalled);
+    // Protección de corriente: atasco = corriente alta y casi sin velocidad.
+    boolean stalling =
+        inputs.leaderCurrentAmps > cfg.stallCurrentAmps() && Math.abs(inputs.velocityMps) < 0.02;
+    if (stallDebouncer.calculate(stalling) && mode != Mode.STOPPED_BY_FAULT) {
+      mode = Mode.STOPPED_BY_FAULT;
+      DriverStation.reportWarning("Elevador atascado: motores apagados. Usa zero() para seguir.", false);
+    }
+
+    switch (mode) {
+      case PROFILED -> {
+        double previousVelocity = setpoint.velocity;
+        setpoint = profile.calculate(0.02, setpoint, goal);
+        double acceleration = (setpoint.velocity - previousVelocity) / 0.02;
+        io.setPositionSetpoint(setpoint.position, feedforward(setpoint.velocity, acceleration));
+      }
+      case MANUAL -> io.setVoltage(manualVolts + cfg.kG());
+      case STOPPED_BY_FAULT -> io.stop();
+    }
+
+    carriage.setLength(Math.max(0.05, inputs.positionMeters));
+    goalMarker.setLength(Math.max(0.05, goal.position));
+
+    SmartDashboard.putNumber("Elevador/Altura (m)", inputs.positionMeters);
+    SmartDashboard.putNumber("Elevador/Objetivo (m)", goal.position);
+    SmartDashboard.putNumber("Elevador/Setpoint perfil (m)", setpoint.position);
+    SmartDashboard.putNumber("Elevador/Velocidad (m/s)", inputs.velocityMps);
+    SmartDashboard.putNumber("Elevador/Volts", inputs.appliedVolts);
+    SmartDashboard.putNumber("Elevador/Corriente lider (A)", inputs.leaderCurrentAmps);
+    SmartDashboard.putNumber("Elevador/Corriente follower (A)", inputs.followerCurrentAmps);
+    SmartDashboard.putNumber("Elevador/Temp lider (C)", inputs.leaderTempCelsius);
+    SmartDashboard.putString("Elevador/Modo", mode.name());
+    SmartDashboard.putBoolean("Elevador/En objetivo", isAtGoal());
   }
 }

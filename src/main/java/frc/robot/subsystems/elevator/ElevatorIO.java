@@ -1,32 +1,36 @@
 package frc.robot.subsystems.elevator;
 
 /**
- * Interfaz de hardware del elevador (mismo patrón que TankIO del mentor).
+ * Capa de hardware (IO) del elevador.
  *
- * El subsistema solo habla con esta interfaz, nunca con los SPARK MAX directamente.
- * Así se puede cambiar el hardware (o hacer una simulación) sin tocar la lógica.
+ * El subsistema SOLO conoce esta interfaz. Hay dos implementaciones:
+ * {@link ElevatorIOSparkMax} (robot real) y {@link ElevatorIOSim} (simulación en la Mac).
+ * Si el día de mañana cambian a Kraken/TalonFX o a REVLib 2027, solo se escribe otra
+ * implementación de esta interfaz; la lógica, los comandos y los botones no cambian.
  */
 public interface ElevatorIO {
 
-  /** Manda al líder a una posición (rotaciones) usando el PID del SPARK MAX. */
-  void setPosition(double positionRot, double feedforwardVolts);
+  /** Datos que el hardware reporta en cada ciclo. Se llenan en {@link #updateInputs}. */
+  class ElevatorIOInputs {
+    public double positionMeters = 0.0;
+    public double velocityMps = 0.0;
+    public double appliedVolts = 0.0;
+    public double leaderCurrentAmps = 0.0;
+    public double followerCurrentAmps = 0.0;
+    public double leaderTempCelsius = 0.0;
+  }
 
-  /** Manda un voltaje directo al líder (modo manual). */
+  /** Lee sensores y actualiza {@code inputs}. Se llama una vez cada 20 ms. */
+  void updateInputs(ElevatorIOInputs inputs);
+
+  /** Posición objetivo (m) con el PID del controlador + feedforward en volts. */
+  void setPositionSetpoint(double positionMeters, double feedforwardVolts);
+
+  /** Voltaje directo (modo manual). */
   void setVoltage(double volts);
 
-  /** Apaga los motores. */
   void stop();
 
-  /** Pone el encoder en un valor (por ejemplo 0 cuando el elevador está abajo). */
-  void resetEncoder(double positionRot);
-
-  double getPositionRot();
-
-  double getVelocityRpm();
-
-  double getLeaderCurrentAmps();
-
-  double getFollowerCurrentAmps();
-
-  double getAppliedVolts();
+  /** Fija el valor actual del encoder (m). */
+  void resetPosition(double positionMeters);
 }

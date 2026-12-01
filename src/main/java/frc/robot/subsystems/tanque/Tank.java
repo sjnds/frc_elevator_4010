@@ -1,17 +1,53 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package frc.robot.subsystems.tanque;
 
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.drive.DifferentialDrive;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import java.util.function.DoubleSupplier;
 
+/** Subsistema del tanque: solo lógica de manejo; el hardware está detrás de {@link TankIO}. */
 public class Tank extends SubsystemBase {
-  /** Creates a new Tank. */
-  public Tank() {}
+
+  private final TankIO io;
+  private final TankConfig cfg;
+  private final TankIO.TankIOInputs inputs = new TankIO.TankIOInputs();
+
+  public Tank(TankIO io, TankConfig cfg) {
+    this.io = io;
+    this.cfg = cfg;
+  }
+
+  /** Manejo arcade: un stick para avanzar, otro para girar. Es el comando por defecto. */
+  public Command arcadeDrive(DoubleSupplier forward, DoubleSupplier turn) {
+    return run(() -> {
+          double x = MathUtil.applyDeadband(forward.getAsDouble(), cfg.deadband());
+          double z = MathUtil.applyDeadband(turn.getAsDouble(), cfg.deadband()) * cfg.turnScale();
+          var speeds = DifferentialDrive.arcadeDriveIK(x, z, true);
+          io.setVoltage(speeds.left * cfg.maxDriveVolts(), speeds.right * cfg.maxDriveVolts());
+        })
+        .finallyDo(io::stop)
+        .withName("Tanque arcade");
+  }
+
+  /** Avanzar recto un tiempo (para autónomo sencillo). */
+  public Command driveForSeconds(double percent, double seconds) {
+    double volts = MathUtil.clamp(percent, -1, 1) * cfg.maxDriveVolts();
+    return run(() -> io.setVoltage(volts, volts))
+        .withTimeout(seconds)
+        .finallyDo(io::stop)
+        .withName("Tanque avanzar");
+  }
 
   @Override
   public void periodic() {
-    // This method will be called once per scheduler run
+    io.updateInputs(inputs);
+    SmartDashboard.putNumber("Tanque/Volts izq", inputs.leftAppliedVolts);
+    SmartDashboard.putNumber("Tanque/Volts der", inputs.rightAppliedVolts);
+    SmartDashboard.putNumber("Tanque/Corriente izq (A)", inputs.leftCurrentAmps);
+    SmartDashboard.putNumber("Tanque/Corriente der (A)", inputs.rightCurrentAmps);
+    SmartDashboard.putNumber("Tanque/Distancia izq (m)", inputs.leftPositionMeters);
+    SmartDashboard.putNumber("Tanque/Distancia der (m)", inputs.rightPositionMeters);
   }
 }

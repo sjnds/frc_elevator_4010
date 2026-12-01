@@ -7,7 +7,7 @@ Esta guía acompaña dos proyectos listos para abrir en **WPILib VS Code 2026**:
 | `version-mentor/` | El proyecto de tu mentor + el elevador escrito **con su mismo estilo** (`Elevator`, `Elevator_constants`, `ElevatorIO`, `ElevatorIOHardware`, `ElevatorComand`). |
 | `version-moderna/` | Tu versión POO: configuración inmutable, IO intercambiable (real/simulación), perfil de movimiento, comandos como fábricas, pruebas unitarias. |
 
-Las dos compilan contra **WPILib 2026.2.1 + REVLib 2026.0.5** (las mismas versiones que ya tienes en tu Mac) y la moderna pasa 5/5 pruebas unitarias. **No las he probado en el robot**: los valores marcados con `TODO` (CAN IDs, PID, límites) son de ejemplo y tienes que poner los tuyos.
+Las dos compilan contra **WPILib 2026.2.1 + REVLib 2026.0.5** (las mismas versiones que ya tienes en tu Mac) y la moderna pasa 10/10 pruebas unitarias. **No las he probado en el robot**: los valores marcados con `TODO` (CAN IDs, PID, límites) son de ejemplo y tienes que poner los tuyos.
 
 ---
 
@@ -79,7 +79,7 @@ Necesitas unos **40 GB libres** en disco y de preferencia 8 GB de RAM o más en 
 **E. Driver Station**
 13. En Windows abre el navegador, busca **"FRC Game Tools 2026"** (página de NI) y descárgalo. Instálalo; si te deja elegir, basta con **Driver Station**. Si te pide activar, puedes saltarlo/usar modo evaluación. Reinicia.
 14. **Firewall:** Configuración → Privacidad y seguridad → Seguridad de Windows → Firewall → apágalo en red **privada y pública** (solo mientras usas el robot).
-15. Abre **FRC Driver Station** → pestaña del engrane → **Team Number: 4010**.
+15. Abre **FRC Driver Station** → pestaña del engrane → **Team Number: 9997** (el número que tiene configurada la roboRIO).
 
 **F. Conectar al robot**
 16. Prende el robot. En la **Mac** conéctate al Wi-Fi de la radio del robot (o al cable). Como la VM está en puente, Windows queda en la misma red.
@@ -104,7 +104,9 @@ Si **Communications** sigue en rojo: revisa que la VM esté en *Bridged* (no *Sh
 
 La **radio** (la cajita blanca/negra del robot, OpenMesh o la nueva VH-109) es un **access point de Wi-Fi**: crea una red propia del robot (algo como `4010_...`). No es internet, es una red local para que la compu hable con la roboRIO sin cable. Lo que viste es tu mentor **configurando la radio** (con la *FRC Radio Configuration Utility* o la página web de la radio) para que tenga el número de equipo 4010.
 
-Con número 4010 las direcciones son:
+**Importante:** la roboRIO de este robot está configurada como equipo **9997** (aunque la radio diga 4010). El código (`.wpilib/wpilib_preferences.json`) y el Driver Station deben decir **9997**. Con 9997 la roboRIO es `10.99.97.2` (o `roborio-9997-frc.local`).
+
+Con número 4010 las direcciones de la radio son:
 - Radio: `10.40.10.1`
 - roboRIO: `10.40.10.2` (o `roborio-4010-frc.local`)
 - Tu compu: la radio le da una IP `10.40.10.x`
@@ -176,11 +178,36 @@ subsystems/elevator/
   ElevatorIO.java          interfaz + ElevatorIOInputs (capa de hardware)
   ElevatorIOSparkMax.java  implementación real (REVLib 2026)
   ElevatorIOSim.java       implementación simulada (física de WPILib)
-  ElevatorHeight.enum      alturas con nombre
-  Elevator.java            lógica: perfil trapezoidal + feedforward + seguridad
-                           y comandos: goTo(), manual(), zero()
-test/.../ElevatorConfigTest.java   5 pruebas unitarias
+  ElevatorHeight.enum      alturas con nombre (ABAJO 0 m, MEDIO 0.55 m, ARRIBA 1.10 m)
+  Elevator.java            perfil trapezoidal + feedforward + seguridad + dibujo Mechanism2d
+                           comandos: goTo(), manual(), zero()
+subsystems/tanque/
+  TankConfig.java          record: CAN IDs, escobillas (CIM), inversión, límite de corriente,
+                           volts máximos, escala de giro, zona muerta
+  TankIO.java              interfaz + TankIOInputs
+  TankIOSparkMax.java      4 SPARK MAX (2 líderes + 2 seguidores), modo kBrushed para CIM
+  TankIOSim.java           simulación del chasis kitbot (2 CIM por lado, 10.71:1, ruedas de 6")
+  Tank.java                arcadeDrive() y driveForSeconds()
+Controller.java            todos los botones del control
+RobotContainer.java        arma todo, revisa que no se repitan CAN IDs, selector de autónomo
+test/  ElevatorConfigTest (5) + TankConfigTest (3) + RobotContainerTest (2) = 10 pruebas
 ```
+
+**Controles (puerto 0, control Logitech con el switch de atrás en X):**
+
+| Control | Acción |
+|---|---|
+| Stick izquierdo (arriba/abajo) | Avanzar / retroceder |
+| Stick derecho (izquierda/derecha) | Girar |
+| A | Elevador a ABAJO |
+| B | Elevador a MEDIO |
+| Y | Elevador a ARRIBA |
+| Gatillo derecho / izquierdo | Subir / bajar el elevador a mano (mientras lo aprietas) |
+| Start | Poner en cero el encoder del elevador (con el carro hasta abajo) |
+
+**Autónomo:** en SmartDashboard/Elastic aparece **"Autonomo"** con 4 opciones: *Nada*, *Avanzar 2 s*, *Elevador medio y abajo*, *Avanzar y subir elevador*. Elígelo antes de habilitar en modo Autonomous.
+
+**CAN IDs:** los del tanque (3, 4, 5, 6) y los del elevador son de ejemplo (`TODO`). Al arrancar, `RobotContainer` revisa que ningún ID se repita entre tanque y elevador, y si se repite truena con un mensaje claro.
 
 Qué la hace "mejor POO":
 - **Encapsulamiento:** `Elevator` no tiene métodos públicos para mover motores; solo regresa **comandos**. Nadie puede saltarse la seguridad.
@@ -191,7 +218,7 @@ Qué la hace "mejor POO":
 - **Regla de los 20 ms:** `periodic()` solo lee, calcula y manda un setpoint. Nada de `configure()`, esperas ni ciclos `while` ahí; la configuración pesada se hace una vez en el constructor.
 - **Al deshabilitar** el objetivo sigue al carro, así que al habilitar no da un brinco.
 
-**Probar en tu Mac sin robot:** `Cmd+Shift+P` → **WPILib: Simulate Robot Code** → *Sim GUI*. Arrastra un control (o "Keyboard 0") al puerto 0, pon **Teleoperated** y prueba A/B/Y. En *NetworkTables → SmartDashboard → Elevador* ves la altura. **Pruebas:** `Cmd+Shift+P` → **WPILib: Test Robot Code**.
+**Probar en tu Mac sin robot:** `Cmd+Shift+P` → **WPILib: Simulate Robot Code** → *Sim GUI*. Arrastra un control (o "Keyboard 0") al puerto 0, pon **Teleoperated** y prueba A/B/Y, los gatillos y los sticks. En *NetworkTables → SmartDashboard → Elevador/Mecanismo* ves el elevador dibujado moviéndose, y en *Tanque* los volts de cada lado. **Pruebas:** `Cmd+Shift+P` → **WPILib: Test Robot Code**.
 
 **Ojo con el PID al pasar de la versión del mentor a esta:** el error ahora está en metros, no en rotaciones. Para que se comporte igual:
 `kP_metros = kP_rotaciones / metersPerMotorRotation()` (lo mismo para kI y kD). Ejemplo: relación 9:1 y sprocket de 44.5 mm → 0.0155 m por rotación → kP 0.1 en rotaciones ≈ 6.4 en metros.
@@ -203,7 +230,7 @@ Qué la hace "mejor POO":
 **No lo cambies (o se rompe el deploy o se aleja del equipo):**
 - `build.gradle`, `settings.gradle`, `gradle/`: los genera WPILib; solo se actualizan con la herramienta de WPILib.
 - `Main.java` y `Robot.java`: el ciclo `TimedRobot` de 20 ms y el `CommandScheduler`.
-- Java 17, paquete `frc.robot`, número de equipo 4010.
+- Java 17, paquete `frc.robot`, número de equipo 9997 (el de la roboRIO).
 - Año de librerías: WPILib 2026 ↔ REVLib 2026 ↔ firmware de SPARK MAX 2026 (actualízalo con REV Hardware Client). No se mezclan años.
 - Las convenciones del mentor (nombres como `Elevator_constants`, `...Comand`) si él las pide para revisar.
 
