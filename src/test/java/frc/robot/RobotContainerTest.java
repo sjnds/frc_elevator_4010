@@ -15,7 +15,7 @@ class RobotContainerTest {
 
   @Test
   void idCompartidoTruena() {
-    TankConfig choca = new TankConfig(1, 4, 5, 6, true, false, true, 40, 8, 0.7, 0.08);
+    TankConfig choca = new TankConfig(1, 2, 3, 5, true, false, true, 40, 8, 0.7, 0.08);
     assertThrows(
         IllegalStateException.class, () -> RobotContainer.checkCanIds(ElevatorConfig.REAL, choca));
   }

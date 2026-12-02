@@ -71,17 +71,20 @@ public record ElevatorConfig(
     return Math.max(minHeightMeters, Math.min(maxHeightMeters, heightMeters));
   }
 
-  /** Valores del robot real. TODO: cambia los marcados por los de tu robot. */
+  /**
+   * Valores del robot real. CAN IDs, inversión, relación y corriente vienen del código de Iñaki
+   * (ElevatorConstants: LEFT_ID 5, RIGHT_ID 6, MOTORS_INVERTED true, 1/11.4545, 30 A).
+   */
   public static final ElevatorConfig REAL =
       new ElevatorConfig(
-          1, // TODO CAN ID líder
-          2, // TODO CAN ID follower
-          false,
-          true,
-          9.0, // TODO relación de engranes
+          5, // líder = motor izquierdo (Iñaki LEFT_ID)
+          6, // follower = motor derecho (Iñaki RIGHT_ID)
+          true, // Iñaki MOTORS_INVERTED
+          true, // TODO probar con poco voltaje: si los motores "pelean", cambia a false
+          11.4545, // relación de Iñaki (CONVERSION_FACTOR = 1/11.4545)
           0.0445, // TODO diámetro del sprocket/tambor (m)
           1,
-          40,
+          30, // Iñaki CURRENT_LIMIT
           0.0,
           1.20, // TODO altura máxima de recorrido (m)
           2.0, // kP: re-ajustar, ahora el error está en METROS
@@ -101,6 +104,6 @@ public record ElevatorConfig(
   /** Valores para simular en la Mac (la física la hace WPILib ElevatorSim). */
   public static final ElevatorConfig SIM =
       new ElevatorConfig(
-          1, 2, false, true, 9.0, 0.0445, 1, 40, 0.0, 1.20, 40.0, 0.0, 0.0, 0.0, 0.35, 0.0, 0.0,
+          5, 6, true, true, 11.4545, 0.0445, 1, 30, 0.0, 1.20, 40.0, 0.0, 0.0, 0.0, 0.35, 0.0, 0.0,
           1.0, 2.0, 0.02, 4.0, 1000.0, 0.5);
 }

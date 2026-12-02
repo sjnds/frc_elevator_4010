@@ -42,10 +42,13 @@ public record TankConfig(
     return id == leftLeaderId || id == leftFollowerId || id == rightLeaderId || id == rightFollowerId;
   }
 
-  /** TODO: confirma IDs y tipo de motor en REV Hardware Client. */
+  /**
+   * Valores del robot real, tomados del código de Iñaki (TankConstants): izquierda 1 y 2,
+   * derecha 3 y 4, CIM con escobillas, izquierda invertida, 40 A, zona muerta 0.05.
+   */
   public static final TankConfig REAL =
-      new TankConfig(3, 4, 5, 6, true, false, true, 40, 8.0, 0.7, 0.08);
+      new TankConfig(1, 2, 3, 4, true, true, false, 40, 8.0, 0.7, 0.05);
 
   public static final TankConfig SIM =
-      new TankConfig(3, 4, 5, 6, true, false, true, 40, 8.0, 0.7, 0.08);
+      new TankConfig(1, 2, 3, 4, true, true, false, 40, 8.0, 0.7, 0.05);
 }

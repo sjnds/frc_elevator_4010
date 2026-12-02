@@ -207,7 +207,7 @@ test/  ElevatorConfigTest (5) + TankConfigTest (3) + RobotContainerTest (2) = 10
 
 **Autónomo:** en SmartDashboard/Elastic aparece **"Autonomo"** con 4 opciones: *Nada*, *Avanzar 2 s*, *Elevador medio y abajo*, *Avanzar y subir elevador*. Elígelo antes de habilitar en modo Autonomous.
 
-**CAN IDs:** los del tanque (3, 4, 5, 6) y los del elevador son de ejemplo (`TODO`). Al arrancar, `RobotContainer` revisa que ningún ID se repita entre tanque y elevador, y si se repite truena con un mensaje claro.
+**CAN IDs (del código de Iñaki):** tanque izquierda 1 y 2, derecha 3 y 4 (CIM con escobillas); elevador 5 (líder, izquierdo) y 6 (follower, derecho). Al arrancar, `RobotContainer` revisa que ningún ID se repita entre tanque y elevador, y si se repite truena con un mensaje claro.
 
 Qué la hace "mejor POO":
 - **Encapsulamiento:** `Elevator` no tiene métodos públicos para mover motores; solo regresa **comandos**. Nadie puede saltarse la seguridad.
