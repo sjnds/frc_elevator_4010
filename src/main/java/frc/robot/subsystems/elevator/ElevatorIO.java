@@ -21,6 +21,10 @@ public interface ElevatorIO {
     public double followerAppliedVolts = 0.0;
     public boolean leaderFalla = false;
     public boolean followerFalla = false;
+    /** false = ese SPARK no contestó al configurarlo (CAN ID mal, sin cable CAN o sin energía). */
+    public boolean leaderConfigOk = true;
+    public boolean followerConfigOk = true;
+    public double followerVelocityMps = 0.0;
   }
 
   /** Lee sensores y actualiza {@code inputs}. Se llama una vez cada 20 ms. */
@@ -36,6 +40,11 @@ public interface ElevatorIO {
 
   /** Fija el valor actual del encoder (m). */
   void resetPosition(double positionMeters);
+
+  /** Prueba: mueve UN solo NEO (0 = ID 5, 1 = ID 6). */
+  default void setMotorVoltage(int indice, double volts) {
+    setVoltage(volts);
+  }
 
   /** Solo para el modo Test: apaga/prende los límites de recorrido del SPARK MAX. */
   default void setSoftLimitsEnabled(boolean enabled) {}

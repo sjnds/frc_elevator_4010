@@ -15,7 +15,7 @@ public record ElevatorConfig(
     int leaderCanId,
     int followerCanId,
     boolean leaderInverted,
-    boolean followerOppositeOfLeader,
+    boolean followerInverted, // inversión PROPIA del NEO derecho (ya no es "respecto al líder")
     double gearRatio, // vueltas del motor por 1 vuelta del tambor/sprocket
     double drumDiameterMeters, // diámetro del tambor o del sprocket
     int stageMultiplier, // 1 = una etapa; 2 = cascada de 2 etapas, etc.
@@ -82,14 +82,14 @@ public record ElevatorConfig(
           ElevatorConstants.LEFT_ID,
           ElevatorConstants.RIGHT_ID,
           ElevatorConstants.LEFT_INVERTED,
-          ElevatorConstants.RIGHT_OPPOSITE_OF_LEFT,
+          ElevatorConstants.RIGHT_INVERTED,
           11.4545, // relación de Iñaki (CONVERSION_FACTOR = 1/11.4545)
           0.0445, // TODO diámetro del sprocket/tambor (m)
           1,
           30, // Iñaki CURRENT_LIMIT
           0.0,
           1.20, // TODO altura máxima de recorrido (m)
-          2.0, // kP: re-ajustar, ahora el error está en METROS
+          24.0, // kP en VOLTS por metro de error (el PID ahora corre en el roboRIO)
           0.0,
           0.0,
           0.0, // kS
@@ -107,6 +107,6 @@ public record ElevatorConfig(
   public static final ElevatorConfig SIM =
       new ElevatorConfig(
           ElevatorConstants.LEFT_ID, ElevatorConstants.RIGHT_ID, ElevatorConstants.LEFT_INVERTED,
-          ElevatorConstants.RIGHT_OPPOSITE_OF_LEFT, 11.4545, 0.0445, 1, 30, 0.0, 1.20, 40.0, 0.0, 0.0, 0.0, 0.35, 0.0, 0.0,
+          ElevatorConstants.RIGHT_INVERTED, 11.4545, 0.0445, 1, 30, 0.0, 1.20, 40.0, 0.0, 0.0, 0.0, 0.35, 0.0, 0.0,
           1.0, 2.0, 0.02, 4.0, 1000.0, 0.5);
 }

@@ -62,6 +62,7 @@ public class Tank extends SubsystemBase {
       SmartDashboard.putNumber(n + "Volts", inputs.motorVolts[i]);
       SmartDashboard.putNumber(n + "Amperes", inputs.motorAmps[i]);
       SmartDashboard.putBoolean(n + "Falla", inputs.motorFalla[i]);
+      SmartDashboard.putBoolean(n + "Contesta por CAN", inputs.motorConfigOk[i]);
     }
   }
 }

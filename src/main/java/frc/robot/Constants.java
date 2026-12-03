@@ -11,7 +11,7 @@ package frc.robot;
  *   [1] izq adelante      [3] der adelante
  *   [2] izq atrás         [4] der atrás
  *            ATRÁS (followers)
- *   Elevador: [5] NEO izquierdo (líder), [6] NEO derecho (follower)
+ *   Elevador: [5] NEO izquierdo (su encoder mide la altura), [6] NEO derecho
  * </pre>
  */
 public final class Constants {
@@ -43,7 +43,10 @@ public final class Constants {
     public static final int LEFT_ID = 5; // NEO izquierdo
     public static final boolean LEFT_INVERTED = true;
     public static final int RIGHT_ID = 6; // NEO derecho
-    /** false = gira igual que el líder (los dos NEO están del mismo lado de la caja). */
-    public static final boolean RIGHT_OPPOSITE_OF_LEFT = false;
+    /**
+     * Inversión PROPIA del NEO derecho. Igual que LEFT_INVERTED = los dos giran hacia el mismo
+     * lado (así deben ir si los dos NEO están montados igual en la misma caja).
+     */
+    public static final boolean RIGHT_INVERTED = true;
   }
 }

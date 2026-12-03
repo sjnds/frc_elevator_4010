@@ -41,8 +41,13 @@ public class Controller {
   /** Solo en modo Test: cada combinación mueve UN motor para ver cuál falla o va al revés. */
   private void configureMotorTest(Tank tank, Elevator elevator) {
     Trigger test = RobotModeTriggers.test();
-    test.and(driver.povRight()).whileTrue(elevator.probar(TEST_VOLTS));
-    test.and(driver.povLeft()).whileTrue(elevator.probar(-TEST_VOLTS));
+    Trigger sinBumpers = driver.leftBumper().or(driver.rightBumper()).negate();
+    test.and(sinBumpers).and(driver.povRight()).whileTrue(elevator.probar(TEST_VOLTS));
+    test.and(sinBumpers).and(driver.povLeft()).whileTrue(elevator.probar(-TEST_VOLTS));
+    test.and(driver.leftBumper()).and(driver.povRight()).whileTrue(elevator.probarMotor(0, TEST_VOLTS));
+    test.and(driver.leftBumper()).and(driver.povLeft()).whileTrue(elevator.probarMotor(0, -TEST_VOLTS));
+    test.and(driver.rightBumper()).and(driver.povRight()).whileTrue(elevator.probarMotor(1, TEST_VOLTS));
+    test.and(driver.rightBumper()).and(driver.povLeft()).whileTrue(elevator.probarMotor(1, -TEST_VOLTS));
     test.and(driver.leftBumper()).and(driver.povUp()).whileTrue(tank.probarMotor(0, TEST_VOLTS));
     test.and(driver.leftBumper()).and(driver.povDown()).whileTrue(tank.probarMotor(1, TEST_VOLTS));
     test.and(driver.rightBumper()).and(driver.povUp()).whileTrue(tank.probarMotor(2, TEST_VOLTS));

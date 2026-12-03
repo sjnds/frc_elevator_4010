@@ -119,6 +119,24 @@ public class Elevator extends SubsystemBase {
         .withName("Elevador prueba " + volts + " V");
   }
 
+  /** Modo Test: mueve solo UN NEO (0 = ID 5, 1 = ID 6), sin límites. */
+  public Command probarMotor(int indice, double volts) {
+    return startRun(
+            () -> {
+              mode = Mode.TEST;
+              io.setSoftLimitsEnabled(false);
+            },
+            () -> io.setMotorVoltage(indice, volts))
+        .finallyDo(
+            () -> {
+              io.stop();
+              io.setSoftLimitsEnabled(true);
+              resetProfileTo(inputs.positionMeters);
+              mode = Mode.PROFILED;
+            })
+        .withName("Elevador prueba NEO " + (indice == 0 ? 5 : 6));
+  }
+
   /** Marca la posición actual como el fondo. Solo con el carro abajo. */
   public Command zero() {
     return runOnce(
@@ -182,7 +200,12 @@ public class Elevator extends SubsystemBase {
         inputs.leaderCurrentAmps > cfg.stallCurrentAmps() && Math.abs(inputs.velocityMps) < 0.02;
     if (stallDebouncer.calculate(stalling) && mode != Mode.STOPPED_BY_FAULT && mode != Mode.TEST) {
       mode = Mode.STOPPED_BY_FAULT;
-      DriverStation.reportWarning("Elevador atascado: motores apagados. Usa zero() para seguir.", false);
+      DriverStation.reportWarning(
+          String.format(
+              "Elevador atascado: %.0f A en NEO 5 y %.0f A en NEO 6 sin moverse. Motores apagados;"
+                  + " aprieta Start para seguir. Prueba cada NEO en modo Test.",
+              inputs.leaderCurrentAmps, inputs.followerCurrentAmps),
+          false);
     }
 
     switch (mode) {
@@ -210,6 +233,9 @@ public class Elevator extends SubsystemBase {
     SmartDashboard.putNumber("Elevador/Volts follower", inputs.followerAppliedVolts);
     SmartDashboard.putBoolean("Elevador/Falla lider (ID 5)", inputs.leaderFalla);
     SmartDashboard.putBoolean("Elevador/Falla follower (ID 6)", inputs.followerFalla);
+    SmartDashboard.putBoolean("Elevador/NEO 5 contesta por CAN", inputs.leaderConfigOk);
+    SmartDashboard.putBoolean("Elevador/NEO 6 contesta por CAN", inputs.followerConfigOk);
+    SmartDashboard.putNumber("Elevador/Velocidad NEO 6 (m/s)", inputs.followerVelocityMps);
     SmartDashboard.putNumber("Elevador/Temp lider (C)", inputs.leaderTempCelsius);
     SmartDashboard.putString("Elevador/Modo", mode.name());
     SmartDashboard.putBoolean("Elevador/En objetivo", isAtGoal());

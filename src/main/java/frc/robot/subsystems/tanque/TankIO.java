@@ -15,6 +15,8 @@ public interface TankIO {
     public double[] motorVolts = new double[4];
     public double[] motorAmps = new double[4];
     public boolean[] motorFalla = new boolean[4];
+    /** false = ese SPARK no contestó al configurarlo (CAN ID mal, sin cable CAN o sin energía). */
+    public boolean[] motorConfigOk = {true, true, true, true};
   }
 
   void updateInputs(TankIOInputs inputs);

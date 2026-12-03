@@ -1,6 +1,7 @@
 package frc.robot.subsystems.tanque;
 
 import com.revrobotics.PersistMode;
+import com.revrobotics.REVLibError;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
@@ -16,6 +17,7 @@ public class TankIOSparkMax implements TankIO {
 
   private final SparkMax[] sparks = new SparkMax[4];
   private final boolean brushed;
+  private final boolean[] configOk = new boolean[4];
 
   public TankIOSparkMax(TankConfig cfg) {
     brushed = cfg.brushed();
@@ -32,7 +34,9 @@ public class TankIOSparkMax implements TankIO {
       c.disableFollowerMode();
       // kResetSafeParameters: primero regresa el SPARK a fábrica, luego aplica esta config;
       // kPersistParameters: la guarda (Burn Flash) para que quede igual al apagar.
-      sparks[i].configure(c, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+      configOk[i] =
+          sparks[i].configure(c, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters)
+              == REVLibError.kOk;
     }
   }
 
@@ -42,6 +46,7 @@ public class TankIOSparkMax implements TankIO {
       inputs.motorVolts[i] = sparks[i].getAppliedOutput() * sparks[i].getBusVoltage();
       inputs.motorAmps[i] = sparks[i].getOutputCurrent();
       inputs.motorFalla[i] = sparks[i].hasActiveFault();
+      inputs.motorConfigOk[i] = configOk[i];
     }
     inputs.leftAppliedVolts = inputs.motorVolts[0];
     inputs.rightAppliedVolts = inputs.motorVolts[2];
