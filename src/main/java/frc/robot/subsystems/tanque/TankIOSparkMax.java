@@ -7,7 +7,7 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
-/** IO real del tanque: 4 SPARK MAX (líder + follower por lado). */
+/** IO real del tanque: 4 SPARK MAX (líder adelante + follower atrás por lado). */
 public class TankIOSparkMax implements TankIO {
 
   private final SparkMax leftLeader;
@@ -24,8 +24,8 @@ public class TankIOSparkMax implements TankIO {
 
     configure(leftLeader, base(cfg).inverted(cfg.leftInverted()));
     configure(rightLeader, base(cfg).inverted(cfg.rightInverted()));
-    configure(leftFollower, base(cfg).follow(leftLeader));
-    configure(rightFollower, base(cfg).follow(rightLeader));
+    configure(leftFollower, base(cfg).follow(leftLeader, cfg.followersOppositeOfLeader()));
+    configure(rightFollower, base(cfg).follow(rightLeader, cfg.followersOppositeOfLeader()));
   }
 
   private static SparkMaxConfig base(TankConfig cfg) {

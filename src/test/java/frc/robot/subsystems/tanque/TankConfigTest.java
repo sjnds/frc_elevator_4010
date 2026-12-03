@@ -15,13 +15,13 @@ class TankConfigTest {
   void idRepetidoTruena() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> new TankConfig(3, 3, 5, 6, true, false, true, 40, 8, 0.7, 0.08));
+        () -> new TankConfig(3, 3, 5, 6, true, false, true, true, 40, 8, 0.7, 0.08));
   }
 
   @Test
   void voltajeFueraDeRangoTruena() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> new TankConfig(3, 4, 5, 6, true, false, true, 40, 15, 0.7, 0.08));
+        () -> new TankConfig(3, 4, 5, 6, true, false, true, true, 40, 15, 0.7, 0.08));
   }
 }

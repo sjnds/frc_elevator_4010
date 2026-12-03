@@ -12,6 +12,7 @@ public record TankConfig(
     boolean brushed, // true = CIM con escobillas; false = NEO
     boolean leftInverted,
     boolean rightInverted,
+    boolean followersOppositeOfLeader, // true = el de atrás gira al revés que el de adelante
     int currentLimitAmps,
     double maxDriveVolts, // tope de voltaje al manejar (de 12 V)
     double turnScale, // 0..1, qué tan rápido gira con el stick
@@ -45,10 +46,14 @@ public record TankConfig(
   /**
    * Valores del robot real, tomados del código de Iñaki (TankConstants): izquierda 1 y 2,
    * derecha 3 y 4, CIM con escobillas, izquierda invertida, 40 A, zona muerta 0.05.
+   * Líderes = motores de adelante (1 y 3); followers = los de atrás (2 y 4), invertidos.
+   *
+   * <p>OJO: si en un lado los dos CIM "pelean" (zumban, se calientan y la rueda no gira),
+   * cambia followersOppositeOfLeader a false.
    */
   public static final TankConfig REAL =
-      new TankConfig(1, 2, 3, 4, true, true, false, 40, 8.0, 0.7, 0.05);
+      new TankConfig(1, 2, 3, 4, true, true, false, true, 40, 8.0, 0.7, 0.05);
 
   public static final TankConfig SIM =
-      new TankConfig(1, 2, 3, 4, true, true, false, 40, 8.0, 0.7, 0.05);
+      new TankConfig(1, 2, 3, 4, true, true, false, true, 40, 8.0, 0.7, 0.05);
 }

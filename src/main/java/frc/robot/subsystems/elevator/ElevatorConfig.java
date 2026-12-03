@@ -80,7 +80,7 @@ public record ElevatorConfig(
           5, // líder = motor izquierdo (Iñaki LEFT_ID)
           6, // follower = motor derecho (Iñaki RIGHT_ID)
           true, // Iñaki MOTORS_INVERTED
-          true, // TODO probar con poco voltaje: si los motores "pelean", cambia a false
+          false, // los 2 NEO están del mismo lado de la misma caja: giran igual, NO se invierte
           11.4545, // relación de Iñaki (CONVERSION_FACTOR = 1/11.4545)
           0.0445, // TODO diámetro del sprocket/tambor (m)
           1,
@@ -97,13 +97,13 @@ public record ElevatorConfig(
           1.0, // m/s (empieza lento)
           2.0, // m/s^2
           0.02, // 2 cm
-          4.0,
-          35.0,
+          4.0, // volts máximos en manual (Iñaki usaba 10% = ~1.2 V, muy poco para subir)
+          25.0, // A de atasco: menor que el límite de 30 A para que sí se detecte
           0.5);
 
   /** Valores para simular en la Mac (la física la hace WPILib ElevatorSim). */
   public static final ElevatorConfig SIM =
       new ElevatorConfig(
-          5, 6, true, true, 11.4545, 0.0445, 1, 30, 0.0, 1.20, 40.0, 0.0, 0.0, 0.0, 0.35, 0.0, 0.0,
+          5, 6, true, false, 11.4545, 0.0445, 1, 30, 0.0, 1.20, 40.0, 0.0, 0.0, 0.0, 0.35, 0.0, 0.0,
           1.0, 2.0, 0.02, 4.0, 1000.0, 0.5);
 }
