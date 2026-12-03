@@ -211,6 +211,8 @@ test/  ElevatorConfigTest (5) + TankConfigTest (3) + RobotContainerTest (2) = 10
 
 **Probar motor por motor (modo Test del Driver Station):** habilita en **Test** y deja apretado LB + flecha arriba (motor 1), LB + flecha abajo (2), RB + flecha arriba (3), RB + flecha abajo (4). Cada uno gira solo a 3 V. En SmartDashboard, *Tanque/<motor> (ID n)* muestra volts, amperes y si el SPARK MAX tiene falla. Si un motor gira al revés que su compañero, cambia su `..._INVERTED` en `Constants.java`.
 
+**Elevador en modo Test:** flecha derecha = +3 V, flecha izquierda = -3 V, directo a los NEO y sin límites de recorrido ni protección de atasco. Úsalo para ver si giran y hacia dónde. Si +3 V lo baja, cambia `ElevatorConstants.LEFT_INVERTED`. Si los dos NEO zumban sin girar, cambia `RIGHT_OPPOSITE_OF_LEFT`.
+
 Qué la hace "mejor POO":
 - **Encapsulamiento:** `Elevator` no tiene métodos públicos para mover motores; solo regresa **comandos**. Nadie puede saltarse la seguridad.
 - **Polimorfismo / inyección de dependencias:** `Elevator` recibe un `ElevatorIO`. `RobotContainer` le da `ElevatorIOSparkMax` en el robot o `ElevatorIOSim` en la Mac. Si mañana cambian a otro motor, solo se escribe otra clase IO.

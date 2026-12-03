@@ -37,6 +37,7 @@ public class ElevatorIOSparkMax implements ElevatorIO {
   static SparkMaxConfig buildLeaderConfig(ElevatorConfig cfg) {
     double metersPerRot = cfg.metersPerMotorRotation();
     SparkMaxConfig c = new SparkMaxConfig();
+    c.disableFollowerMode(); // por si en REV Hardware Client quedó como follower
     c.idleMode(IdleMode.kBrake)
         .inverted(cfg.leaderInverted())
         .smartCurrentLimit(cfg.currentLimitAmps())
@@ -70,6 +71,16 @@ public class ElevatorIOSparkMax implements ElevatorIO {
     inputs.leaderCurrentAmps = leader.getOutputCurrent();
     inputs.followerCurrentAmps = follower.getOutputCurrent();
     inputs.leaderTempCelsius = leader.getMotorTemperature();
+    inputs.followerAppliedVolts = follower.getAppliedOutput() * follower.getBusVoltage();
+    inputs.leaderFalla = leader.hasActiveFault();
+    inputs.followerFalla = follower.hasActiveFault();
+  }
+
+  @Override
+  public void setSoftLimitsEnabled(boolean enabled) {
+    SparkMaxConfig c = new SparkMaxConfig();
+    c.softLimit.forwardSoftLimitEnabled(enabled).reverseSoftLimitEnabled(enabled);
+    leader.configure(c, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
   }
 
   @Override

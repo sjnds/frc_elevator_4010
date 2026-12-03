@@ -26,6 +26,7 @@ public class Elevator extends SubsystemBase {
   private enum Mode {
     PROFILED,
     MANUAL,
+    TEST,
     STOPPED_BY_FAULT
   }
 
@@ -97,6 +98,27 @@ public class Elevator extends SubsystemBase {
         .withName("Elevador manual");
   }
 
+  /**
+   * Modo Test: voltaje directo SIN límites de recorrido ni protección de atasco, para ver si
+   * los NEO giran y hacia dónde. Al soltar se apaga y se vuelven a prender los límites.
+   */
+  public Command probar(double volts) {
+    return startRun(
+            () -> {
+              mode = Mode.TEST;
+              io.setSoftLimitsEnabled(false);
+            },
+            () -> io.setVoltage(volts))
+        .finallyDo(
+            () -> {
+              io.stop();
+              io.setSoftLimitsEnabled(true);
+              resetProfileTo(inputs.positionMeters);
+              mode = Mode.PROFILED;
+            })
+        .withName("Elevador prueba " + volts + " V");
+  }
+
   /** Marca la posición actual como el fondo. Solo con el carro abajo. */
   public Command zero() {
     return runOnce(
@@ -158,7 +180,7 @@ public class Elevator extends SubsystemBase {
     // Protección de corriente: atasco = corriente alta y casi sin velocidad.
     boolean stalling =
         inputs.leaderCurrentAmps > cfg.stallCurrentAmps() && Math.abs(inputs.velocityMps) < 0.02;
-    if (stallDebouncer.calculate(stalling) && mode != Mode.STOPPED_BY_FAULT) {
+    if (stallDebouncer.calculate(stalling) && mode != Mode.STOPPED_BY_FAULT && mode != Mode.TEST) {
       mode = Mode.STOPPED_BY_FAULT;
       DriverStation.reportWarning("Elevador atascado: motores apagados. Usa zero() para seguir.", false);
     }
@@ -171,6 +193,7 @@ public class Elevator extends SubsystemBase {
         io.setPositionSetpoint(setpoint.position, feedforward(setpoint.velocity, acceleration));
       }
       case MANUAL -> io.setVoltage(manualVolts + cfg.kG());
+      case TEST -> {} // el comando probar() manda el voltaje
       case STOPPED_BY_FAULT -> io.stop();
     }
 
@@ -184,6 +207,9 @@ public class Elevator extends SubsystemBase {
     SmartDashboard.putNumber("Elevador/Volts", inputs.appliedVolts);
     SmartDashboard.putNumber("Elevador/Corriente lider (A)", inputs.leaderCurrentAmps);
     SmartDashboard.putNumber("Elevador/Corriente follower (A)", inputs.followerCurrentAmps);
+    SmartDashboard.putNumber("Elevador/Volts follower", inputs.followerAppliedVolts);
+    SmartDashboard.putBoolean("Elevador/Falla lider (ID 5)", inputs.leaderFalla);
+    SmartDashboard.putBoolean("Elevador/Falla follower (ID 6)", inputs.followerFalla);
     SmartDashboard.putNumber("Elevador/Temp lider (C)", inputs.leaderTempCelsius);
     SmartDashboard.putString("Elevador/Modo", mode.name());
     SmartDashboard.putBoolean("Elevador/En objetivo", isAtGoal());
