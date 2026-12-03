@@ -28,6 +28,10 @@ public class TankIOSparkMax implements TankIO {
           .smartCurrentLimit(cfg.currentLimitAmps())
           .voltageCompensation(12.0)
           .inverted(motores[i].invertido());
+      // Borra cualquier "follower" que se haya guardado antes con REV Hardware Client.
+      c.disableFollowerMode();
+      // kResetSafeParameters: primero regresa el SPARK a fábrica, luego aplica esta config;
+      // kPersistParameters: la guarda (Burn Flash) para que quede igual al apagar.
       sparks[i].configure(c, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     }
   }
