@@ -1,32 +1,28 @@
 package frc.robot.subsystems.tanque;
 
+import frc.robot.Constants.TankConstants;
+
 /**
- * Configuración INMUTABLE del tanque (chasis diferencial, 2 motores por lado).
- * Igual que ElevatorConfig: se valida al crearla y hay una para el robot y otra para simular.
+ * Configuración INMUTABLE del tanque. Cada uno de los 4 motores se escribe por separado
+ * (ID + inversión), sacados de {@link frc.robot.Constants}.
  */
 public record TankConfig(
-    int leftLeaderId,
-    int leftFollowerId,
-    int rightLeaderId,
-    int rightFollowerId,
+    TankMotor izqAdelante,
+    TankMotor izqAtras,
+    TankMotor derAdelante,
+    TankMotor derAtras,
     boolean brushed, // true = CIM con escobillas; false = NEO
-    boolean leftInverted,
-    boolean rightInverted,
-    boolean followersOppositeOfLeader, // true = el de atrás gira al revés que el de adelante
     int currentLimitAmps,
     double maxDriveVolts, // tope de voltaje al manejar (de 12 V)
     double turnScale, // 0..1, qué tan rápido gira con el stick
     double deadband) {
 
   public TankConfig {
-    int[] ids = {leftLeaderId, leftFollowerId, rightLeaderId, rightFollowerId};
-    for (int i = 0; i < ids.length; i++) {
-      if (ids[i] < 1 || ids[i] > 62) {
-        throw new IllegalArgumentException("CAN ID fuera de rango (1-62): " + ids[i]);
-      }
-      for (int j = i + 1; j < ids.length; j++) {
-        if (ids[i] == ids[j]) {
-          throw new IllegalArgumentException("CAN ID repetido en el tanque: " + ids[i]);
+    TankMotor[] m = {izqAdelante, izqAtras, derAdelante, derAtras};
+    for (int i = 0; i < m.length; i++) {
+      for (int j = i + 1; j < m.length; j++) {
+        if (m[i].canId() == m[j].canId()) {
+          throw new IllegalArgumentException("CAN ID repetido en el tanque: " + m[i].canId());
         }
       }
     }
@@ -38,22 +34,32 @@ public record TankConfig(
     }
   }
 
-  /** Comprueba que el tanque no use un CAN ID que ya usa otro mecanismo. */
-  public boolean usesCanId(int id) {
-    return id == leftLeaderId || id == leftFollowerId || id == rightLeaderId || id == rightFollowerId;
+  /** Los 4 motores en orden fijo: 0 izq adelante, 1 izq atrás, 2 der adelante, 3 der atrás. */
+  public TankMotor[] motores() {
+    return new TankMotor[] {izqAdelante, izqAtras, derAdelante, derAtras};
   }
 
-  /**
-   * Valores del robot real, tomados del código de Iñaki (TankConstants): izquierda 1 y 2,
-   * derecha 3 y 4, CIM con escobillas, izquierda invertida, 40 A, zona muerta 0.05.
-   * Líderes = motores de adelante (1 y 3); followers = los de atrás (2 y 4), invertidos.
-   *
-   * <p>OJO: si en un lado los dos CIM "pelean" (zumban, se calientan y la rueda no gira),
-   * cambia followersOppositeOfLeader a false.
-   */
-  public static final TankConfig REAL =
-      new TankConfig(1, 2, 3, 4, true, true, false, true, 40, 8.0, 0.7, 0.05);
+  /** Comprueba que el tanque no use un CAN ID que ya usa otro mecanismo. */
+  public boolean usesCanId(int id) {
+    for (TankMotor m : motores()) {
+      if (m.canId() == id) {
+        return true;
+      }
+    }
+    return false;
+  }
 
-  public static final TankConfig SIM =
-      new TankConfig(1, 2, 3, 4, true, true, false, true, 40, 8.0, 0.7, 0.05);
+  public static final TankConfig REAL =
+      new TankConfig(
+          new TankMotor("Izq adelante", TankConstants.LEFT_FRONT_ID, TankConstants.LEFT_FRONT_INVERTED),
+          new TankMotor("Izq atras", TankConstants.LEFT_BACK_ID, TankConstants.LEFT_BACK_INVERTED),
+          new TankMotor("Der adelante", TankConstants.RIGHT_FRONT_ID, TankConstants.RIGHT_FRONT_INVERTED),
+          new TankMotor("Der atras", TankConstants.RIGHT_BACK_ID, TankConstants.RIGHT_BACK_INVERTED),
+          true,
+          40,
+          8.0,
+          0.7,
+          0.05);
+
+  public static final TankConfig SIM = REAL;
 }

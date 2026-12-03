@@ -1,6 +1,7 @@
 package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.elevator.Elevator;
 import frc.robot.subsystems.elevator.ElevatorHeight;
@@ -17,18 +18,33 @@ import frc.robot.subsystems.tanque.Tank;
  * A / B / Y                       elevador ABAJO / MEDIO / ARRIBA
  * Gatillo derecho / izquierdo     elevador manual subir / bajar
  * Start                           re-zerear elevador (solo con el carro abajo)
+ *
+ * MODO TEST del Driver Station (probar un motor del tanque a la vez, 3 V):
+ * LB + flecha arriba   motor 1 (izq adelante)     RB + flecha arriba   motor 3 (der adelante)
+ * LB + flecha abajo    motor 2 (izq atrás)        RB + flecha abajo    motor 4 (der atrás)
  * </pre>
  */
 public class Controller {
 
   public static final int DRIVER_PORT = 0;
   private static final double TRIGGER_THRESHOLD = 0.1;
+  private static final double TEST_VOLTS = 3.0;
 
   private final CommandXboxController driver = new CommandXboxController(DRIVER_PORT);
 
   public Controller(Elevator elevator, Tank tank) {
     configureTank(tank);
     configureElevator(elevator);
+    configureMotorTest(tank);
+  }
+
+  /** Solo en modo Test: cada combinación mueve UN motor para ver cuál falla o va al revés. */
+  private void configureMotorTest(Tank tank) {
+    Trigger test = RobotModeTriggers.test();
+    test.and(driver.leftBumper()).and(driver.povUp()).whileTrue(tank.probarMotor(0, TEST_VOLTS));
+    test.and(driver.leftBumper()).and(driver.povDown()).whileTrue(tank.probarMotor(1, TEST_VOLTS));
+    test.and(driver.rightBumper()).and(driver.povUp()).whileTrue(tank.probarMotor(2, TEST_VOLTS));
+    test.and(driver.rightBumper()).and(driver.povDown()).whileTrue(tank.probarMotor(3, TEST_VOLTS));
   }
 
   private void configureTank(Tank tank) {

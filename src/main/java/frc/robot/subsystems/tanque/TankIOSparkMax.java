@@ -7,52 +7,60 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
-/** IO real del tanque: 4 SPARK MAX (líder adelante + follower atrás por lado). */
+/**
+ * IO real del tanque: 4 SPARK MAX. NO se usa el modo follower: el roboRIO manda el voltaje a
+ * cada motor y cada uno tiene su propia inversión (de {@link frc.robot.Constants}). Así no hay
+ * dudas de "invertido respecto a quién".
+ */
 public class TankIOSparkMax implements TankIO {
 
-  private final SparkMax leftLeader;
-  private final SparkMax rightLeader;
+  private final SparkMax[] sparks = new SparkMax[4];
   private final boolean brushed;
 
   public TankIOSparkMax(TankConfig cfg) {
-    MotorType type = cfg.brushed() ? MotorType.kBrushed : MotorType.kBrushless;
     brushed = cfg.brushed();
-    leftLeader = new SparkMax(cfg.leftLeaderId(), type);
-    rightLeader = new SparkMax(cfg.rightLeaderId(), type);
-    SparkMax leftFollower = new SparkMax(cfg.leftFollowerId(), type);
-    SparkMax rightFollower = new SparkMax(cfg.rightFollowerId(), type);
-
-    configure(leftLeader, base(cfg).inverted(cfg.leftInverted()));
-    configure(rightLeader, base(cfg).inverted(cfg.rightInverted()));
-    configure(leftFollower, base(cfg).follow(leftLeader, cfg.followersOppositeOfLeader()));
-    configure(rightFollower, base(cfg).follow(rightLeader, cfg.followersOppositeOfLeader()));
-  }
-
-  private static SparkMaxConfig base(TankConfig cfg) {
-    SparkMaxConfig c = new SparkMaxConfig();
-    c.idleMode(IdleMode.kBrake).smartCurrentLimit(cfg.currentLimitAmps()).voltageCompensation(12.0);
-    return c;
-  }
-
-  private static void configure(SparkMax spark, com.revrobotics.spark.config.SparkBaseConfig c) {
-    spark.configure(c, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    MotorType type = brushed ? MotorType.kBrushed : MotorType.kBrushless;
+    TankMotor[] motores = cfg.motores();
+    for (int i = 0; i < 4; i++) {
+      sparks[i] = new SparkMax(motores[i].canId(), type);
+      SparkMaxConfig c = new SparkMaxConfig();
+      c.idleMode(IdleMode.kBrake)
+          .smartCurrentLimit(cfg.currentLimitAmps())
+          .voltageCompensation(12.0)
+          .inverted(motores[i].invertido());
+      sparks[i].configure(c, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    }
   }
 
   @Override
   public void updateInputs(TankIOInputs inputs) {
-    inputs.leftAppliedVolts = leftLeader.getAppliedOutput() * leftLeader.getBusVoltage();
-    inputs.rightAppliedVolts = rightLeader.getAppliedOutput() * rightLeader.getBusVoltage();
-    inputs.leftCurrentAmps = leftLeader.getOutputCurrent();
-    inputs.rightCurrentAmps = rightLeader.getOutputCurrent();
+    for (int i = 0; i < 4; i++) {
+      inputs.motorVolts[i] = sparks[i].getAppliedOutput() * sparks[i].getBusVoltage();
+      inputs.motorAmps[i] = sparks[i].getOutputCurrent();
+      inputs.motorFalla[i] = sparks[i].hasActiveFault();
+    }
+    inputs.leftAppliedVolts = inputs.motorVolts[0];
+    inputs.rightAppliedVolts = inputs.motorVolts[2];
+    inputs.leftCurrentAmps = inputs.motorAmps[0] + inputs.motorAmps[1];
+    inputs.rightCurrentAmps = inputs.motorAmps[2] + inputs.motorAmps[3];
     if (!brushed) {
-      inputs.leftPositionMeters = leftLeader.getEncoder().getPosition();
-      inputs.rightPositionMeters = rightLeader.getEncoder().getPosition();
+      inputs.leftPositionMeters = sparks[0].getEncoder().getPosition();
+      inputs.rightPositionMeters = sparks[2].getEncoder().getPosition();
     }
   }
 
   @Override
   public void setVoltage(double leftVolts, double rightVolts) {
-    leftLeader.setVoltage(leftVolts);
-    rightLeader.setVoltage(rightVolts);
+    sparks[0].setVoltage(leftVolts);
+    sparks[1].setVoltage(leftVolts);
+    sparks[2].setVoltage(rightVolts);
+    sparks[3].setVoltage(rightVolts);
+  }
+
+  @Override
+  public void setMotorVoltage(int indice, double volts) {
+    for (int i = 0; i < 4; i++) {
+      sparks[i].setVoltage(i == indice ? volts : 0.0);
+    }
   }
 }

@@ -1,5 +1,7 @@
 package frc.robot.subsystems.elevator;
 
+import frc.robot.Constants.ElevatorConstants;
+
 /**
  * Configuración INMUTABLE del elevador (un record de Java 17).
  *
@@ -77,10 +79,10 @@ public record ElevatorConfig(
    */
   public static final ElevatorConfig REAL =
       new ElevatorConfig(
-          5, // líder = motor izquierdo (Iñaki LEFT_ID)
-          6, // follower = motor derecho (Iñaki RIGHT_ID)
-          true, // Iñaki MOTORS_INVERTED
-          false, // los 2 NEO están del mismo lado de la misma caja: giran igual, NO se invierte
+          ElevatorConstants.LEFT_ID,
+          ElevatorConstants.RIGHT_ID,
+          ElevatorConstants.LEFT_INVERTED,
+          ElevatorConstants.RIGHT_OPPOSITE_OF_LEFT,
           11.4545, // relación de Iñaki (CONVERSION_FACTOR = 1/11.4545)
           0.0445, // TODO diámetro del sprocket/tambor (m)
           1,
@@ -104,6 +106,7 @@ public record ElevatorConfig(
   /** Valores para simular en la Mac (la física la hace WPILib ElevatorSim). */
   public static final ElevatorConfig SIM =
       new ElevatorConfig(
-          5, 6, true, false, 11.4545, 0.0445, 1, 30, 0.0, 1.20, 40.0, 0.0, 0.0, 0.0, 0.35, 0.0, 0.0,
+          ElevatorConstants.LEFT_ID, ElevatorConstants.RIGHT_ID, ElevatorConstants.LEFT_INVERTED,
+          ElevatorConstants.RIGHT_OPPOSITE_OF_LEFT, 11.4545, 0.0445, 1, 30, 0.0, 1.20, 40.0, 0.0, 0.0, 0.0, 0.35, 0.0, 0.0,
           1.0, 2.0, 0.02, 4.0, 1000.0, 0.5);
 }

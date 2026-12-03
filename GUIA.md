@@ -207,7 +207,9 @@ test/  ElevatorConfigTest (5) + TankConfigTest (3) + RobotContainerTest (2) = 10
 
 **Autónomo:** en SmartDashboard/Elastic aparece **"Autonomo"** con 4 opciones: *Nada*, *Avanzar 2 s*, *Elevador medio y abajo*, *Avanzar y subir elevador*. Elígelo antes de habilitar en modo Autonomous.
 
-**CAN IDs (del código de Iñaki):** tanque izquierda 1 y 2, derecha 3 y 4 (CIM con escobillas); elevador 5 (líder, izquierdo) y 6 (follower, derecho). Al arrancar, `RobotContainer` revisa que ningún ID se repita entre tanque y elevador, y si se repite truena con un mensaje claro.
+**CAN IDs:** todos están escritos a mano en `Constants.java` (como en el código de Iñaki): `TankConstants` (1 izq adelante, 2 izq atrás, 3 der adelante, 4 der atrás, cada uno con su `..._INVERTED`) y `ElevatorConstants` (5 izquierdo, 6 derecho). El tanque ya no usa modo follower: el roboRIO manda el voltaje a los 4 motores y cada uno tiene su propia inversión. Al arrancar, `RobotContainer` revisa que ningún ID se repita.
+
+**Probar motor por motor (modo Test del Driver Station):** habilita en **Test** y deja apretado LB + flecha arriba (motor 1), LB + flecha abajo (2), RB + flecha arriba (3), RB + flecha abajo (4). Cada uno gira solo a 3 V. En SmartDashboard, *Tanque/<motor> (ID n)* muestra volts, amperes y si el SPARK MAX tiene falla. Si un motor gira al revés que su compañero, cambia su `..._INVERTED` en `Constants.java`.
 
 Qué la hace "mejor POO":
 - **Encapsulamiento:** `Elevator` no tiene métodos públicos para mover motores; solo regresa **comandos**. Nadie puede saltarse la seguridad.

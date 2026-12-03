@@ -26,11 +26,18 @@ public class TankIOSim implements TankIO {
     inputs.rightCurrentAmps = sim.getRightCurrentDrawAmps();
     inputs.leftPositionMeters = sim.getLeftPositionMeters();
     inputs.rightPositionMeters = sim.getRightPositionMeters();
+    inputs.motorVolts = new double[] {leftVolts, leftVolts, rightVolts, rightVolts};
   }
 
   @Override
   public void setVoltage(double leftVolts, double rightVolts) {
     this.leftVolts = MathUtil.clamp(leftVolts, -12.0, 12.0);
     this.rightVolts = MathUtil.clamp(rightVolts, -12.0, 12.0);
+  }
+
+  /** En simulación no hay motores separados: se mueve el lado de ese motor. */
+  @Override
+  public void setMotorVoltage(int indice, double volts) {
+    setVoltage(indice < 2 ? volts : 0.0, indice >= 2 ? volts : 0.0);
   }
 }
