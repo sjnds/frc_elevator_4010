@@ -18,9 +18,6 @@ public interface ElevatorIO {
     public double leaderCurrentAmps = 0.0;
     public double followerCurrentAmps = 0.0;
     public double leaderTempCelsius = 0.0;
-    public double followerAppliedVolts = 0.0;
-    public boolean leaderFalla = false;
-    public boolean followerFalla = false;
   }
 
   /** Lee sensores y actualiza {@code inputs}. Se llama una vez cada 20 ms. */
@@ -36,7 +33,4 @@ public interface ElevatorIO {
 
   /** Fija el valor actual del encoder (m). */
   void resetPosition(double positionMeters);
-
-  /** Solo para el modo Test: apaga/prende los límites de recorrido del SPARK MAX. */
-  default void setSoftLimitsEnabled(boolean enabled) {}
 }
