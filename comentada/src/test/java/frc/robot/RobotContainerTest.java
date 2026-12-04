@@ -11,7 +11,7 @@ class RobotContainerTest {
 
   @Test
   void elevadorYTanqueNoCompartenCanIds() {
-    assertDoesNotThrow(() -> RobotContainer.checkCanIds(ElevatorConfig.REAL, TankConfig.REAL));
+    assertDoesNotThrow(() -> RobotContainer.checkCanIds(ElevatorConfig.REAL, TankConfig.REAL, 7));
   }
 
   @Test
@@ -24,6 +24,13 @@ class RobotContainerTest {
             new TankMotor("d", 5, false), // 5 = elevador
             true, 40, 8, 0.7, 0.05);
     assertThrows(
-        IllegalStateException.class, () -> RobotContainer.checkCanIds(ElevatorConfig.REAL, choca));
+        IllegalStateException.class, () -> RobotContainer.checkCanIds(ElevatorConfig.REAL, choca, 7));
+  }
+
+  @Test
+  void intakeConIdRepetidoTruena() {
+    assertThrows(
+        IllegalStateException.class,
+        () -> RobotContainer.checkCanIds(ElevatorConfig.REAL, TankConfig.REAL, 5));
   }
 }

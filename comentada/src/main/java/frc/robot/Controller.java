@@ -5,6 +5,7 @@ import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.elevator.Elevator;
 import frc.robot.subsystems.elevator.ElevatorHeight;
+import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.tanque.Tank;
 
 /**
@@ -18,6 +19,8 @@ import frc.robot.subsystems.tanque.Tank;
  * A / B / Y                       elevador ABAJO / MEDIO / ARRIBA
  * Gatillo derecho / izquierdo     elevador manual subir / bajar
  * Start                           re-zerear elevador (solo con el carro abajo)
+ * RB (mantener)                   intake agarrar cubo (se queda sosteniéndolo)
+ * LB (mantener)                   intake soltar cubo
  *
  * MODO TEST del Driver Station (probar un motor del tanque a la vez, 3 V):
  * LB + flecha arriba   motor 1 (izq adelante)     RB + flecha arriba   motor 3 (der adelante)
@@ -34,10 +37,11 @@ public class Controller {
 
   // Recibe los subsistemas y conecta cada botón con un comando. Aquí NO se mueven motores:
   // solo se dice "cuando pase X, corre el comando Y".
-  public Controller(Elevator elevator, Tank tank) {
+  public Controller(Elevator elevator, Tank tank, Intake intake) {
     configureTank(tank);
     configureElevator(elevator);
     configureMotorTest(tank, elevator);
+    configureIntake(intake);
   }
 
   /** Solo en modo Test: cada combinación mueve UN motor para ver cuál falla o va al revés. */
@@ -62,6 +66,18 @@ public class Controller {
 
   // setDefaultCommand = el comando que corre cuando nadie más usa el tanque (o sea, siempre en teleop).
   // Los sticks dan -1 (arriba) a +1 (abajo), por eso se usa el signo menos: arriba = avanzar.
+  // Intake, solo en Teleop (en Test los bumpers se usan para probar motores).
+  // RB = agarrar mientras lo aprietas (al detectar el cubo baja solo a "sostener").
+  // LB = soltar mientras lo aprietas. X en modo Test = probar el NEO del intake a 3 V.
+  private void configureIntake(Intake intake) {
+    Trigger teleop = RobotModeTriggers.teleop();
+    teleop.and(driver.rightBumper()).whileTrue(intake.agarrar());
+    teleop.and(driver.leftBumper()).whileTrue(intake.soltar());
+    RobotModeTriggers.test()
+        .and(driver.x())
+        .whileTrue(intake.probar(Constants.IntakeConstants.TEST_VOLTS));
+  }
+
   private void configureTank(Tank tank) {
     tank.setDefaultCommand(tank.arcadeDrive(() -> -driver.getLeftY(), () -> -driver.getRightX()));
   }

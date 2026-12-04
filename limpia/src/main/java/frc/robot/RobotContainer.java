@@ -12,6 +12,9 @@ import frc.robot.subsystems.elevator.ElevatorConfig;
 import frc.robot.subsystems.elevator.ElevatorHeight;
 import frc.robot.subsystems.elevator.ElevatorIOSim;
 import frc.robot.subsystems.elevator.ElevatorIOSparkMax;
+import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intake.IntakeIOSim;
+import frc.robot.subsystems.intake.IntakeIOSparkMax;
 import frc.robot.subsystems.tanque.Tank;
 import frc.robot.subsystems.tanque.TankConfig;
 import frc.robot.subsystems.tanque.TankIOSim;
@@ -20,6 +23,7 @@ import frc.robot.subsystems.tanque.TankIOSparkMax;
 public class RobotContainer {
   private final Elevator elevator;
   private final Tank tank;
+  private final Intake intake;
   private final Controller controller;
   private final SendableChooser<Command> autoChooser = new SendableChooser<>();
 
@@ -29,22 +33,26 @@ public class RobotContainer {
     boolean real = RobotBase.isReal();
     ElevatorConfig elevatorCfg = real ? ElevatorConfig.REAL : ElevatorConfig.SIM;
     TankConfig tankCfg = real ? TankConfig.REAL : TankConfig.SIM;
-    checkCanIds(elevatorCfg, tankCfg);
+    checkCanIds(elevatorCfg, tankCfg, Constants.IntakeConstants.CAN_ID);
 
     elevator =
         new Elevator(
             real ? new ElevatorIOSparkMax(elevatorCfg) : new ElevatorIOSim(elevatorCfg),
             elevatorCfg);
     tank = new Tank(real ? new TankIOSparkMax(tankCfg) : new TankIOSim(), tankCfg);
-    controller = new Controller(elevator, tank);
+    intake = new Intake(real ? new IntakeIOSparkMax() : new IntakeIOSim());
+    controller = new Controller(elevator, tank, intake);
 
     configureAutos();
     SmartDashboard.putData("PDP", pdp);
   }
 
-  static void checkCanIds(ElevatorConfig e, TankConfig t) {
+  static void checkCanIds(ElevatorConfig e, TankConfig t, int intakeId) {
     if (t.usesCanId(e.leaderCanId()) || t.usesCanId(e.followerCanId())) {
       throw new IllegalStateException("El elevador y el tanque comparten un CAN ID. Revisa los configs.");
+    }
+    if (t.usesCanId(intakeId) || intakeId == e.leaderCanId() || intakeId == e.followerCanId()) {
+      throw new IllegalStateException("El intake comparte CAN ID con otro motor: " + intakeId);
     }
   }
 
@@ -60,6 +68,12 @@ public class RobotContainer {
     autoChooser.addOption(
         "Avanzar y subir elevador",
         Commands.sequence(tank.driveForSeconds(0.4, 1.5), elevator.goTo(ElevatorHeight.MEDIO)));
+    autoChooser.addOption(
+        "Avanzar, subir y soltar cubo",
+        Commands.sequence(
+            tank.driveForSeconds(0.4, 1.5),
+            elevator.goTo(ElevatorHeight.MEDIO),
+            intake.soltar().withTimeout(1.0)));
     SmartDashboard.putData("Autonomo", autoChooser);
   }
 

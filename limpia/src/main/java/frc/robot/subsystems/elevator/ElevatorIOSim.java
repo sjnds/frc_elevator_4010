@@ -7,7 +7,7 @@ import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 
 public class ElevatorIOSim implements ElevatorIO {
   private static final double LOOP_SECONDS = 0.02;
-  private static final double CARRIAGE_MASS_KG = 7.0;
+  private static final double CARRIAGE_MASS_KG = 10.2;
 
   private final ElevatorSim sim;
   private final PIDController pid;

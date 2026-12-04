@@ -5,7 +5,7 @@ Si quieres entender algo, búscalo en la carpeta `comentada`.
 
 - Todos los números (CAN IDs, inversiones, PID, feedforward, alturas) están en `src/main/java/frc/robot/Constants.java`.
 - Equipo: 9997 (`.wpilib/wpilib_preferences.json`). WPILib 2026.2.1 + REVLib 2026.0.5.
-- Pruebas: `WPILib: Test Robot Code` (11 pruebas).
+- Pruebas: `WPILib: Test Robot Code` (12 pruebas).
 - Simulación: `WPILib: Simulate Robot Code` → Sim GUI.
 
 ## Controles (puerto 0)
@@ -16,6 +16,8 @@ Si quieres entender algo, búscalo en la carpeta `comentada`.
 | A / B / Y | Elevador ABAJO / MEDIO / ARRIBA |
 | Gatillo der. / izq. | Elevador manual subir / bajar |
 | Start | Elevador = 0 m (carro hasta abajo) y quita el modo atasco |
+| RB (mantener) | Intake agarrar cubo (al detectarlo se queda sosteniéndolo) |
+| LB (mantener) | Intake soltar cubo |
 
 | Control | Modo Test (3 V) |
 |---|---|
@@ -24,3 +26,4 @@ Si quieres entender algo, búscalo en la carpeta `comentada`.
 | Flecha der. / izq. | Los 2 NEO del elevador +3 V / -3 V |
 | LB + flecha der. / izq. | Solo NEO 5 |
 | RB + flecha der. / izq. | Solo NEO 6 |
+| X | NEO del intake +3 V |

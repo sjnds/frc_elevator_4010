@@ -61,11 +61,11 @@ public final class Constants {
 
     public static final double kS = 0.30;
 
-    public static final double kG = 0.31;
+    public static final double kG = 0.45;
 
     public static final double kV = 10.2;
 
-    public static final double kA = 0.03;
+    public static final double kA = 0.045;
 
     public static final double MAX_VELOCITY_MPS = 0.8;
 
@@ -83,5 +83,36 @@ public final class Constants {
     public static final double HEIGHT_LOW_METERS = 0.0;
     public static final double HEIGHT_MID_METERS = 0.65;
     public static final double HEIGHT_HIGH_METERS = 1.30;
+  }
+
+  public static final class IntakeConstants {
+    private IntakeConstants() {}
+
+    public static final int CAN_ID = 7;
+
+    public static final boolean INVERTED = false;
+
+    public static final double GEAR_RATIO = 1.0;
+    public static final int CURRENT_LIMIT_AMPS = 30;
+
+    public static final double INTAKE_VOLTS = 8.0;
+
+    public static final double OUTTAKE_VOLTS = -6.0;
+
+    public static final double HOLD_VOLTS = 1.0;
+
+    public static final double TEST_VOLTS = 3.0;
+
+    public static final double PIECE_CURRENT_AMPS = 20.0;
+
+    public static final double PIECE_MAX_RPM = 1000.0;
+
+    public static final double PIECE_TIME_SECONDS = 0.2;
+
+    public static final double LENGTH_DOWN_METERS = 0.41;
+
+    public static final double MASS_KG = 3.2;
+
+    public static final double CUBE_SIZE_METERS = 0.15;
   }
 }

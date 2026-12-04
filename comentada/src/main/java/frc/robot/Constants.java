@@ -22,6 +22,7 @@ package frc.robot;
  *        [2] izq atrás   (follower)   [4] der atrás   (follower)
  *
  *   Elevador: [5] NEO izquierdo (su encoder mide la altura)   [6] NEO derecho
+ *   Intake (en el carro del elevador): [7] NEO de las ruedas verdes
  * </pre>
  */
 public final class Constants {
@@ -118,16 +119,16 @@ public final class Constants {
     public static final double kD = 0.5; // frena un poco al llegar
 
     // ---- Feedforward (volts que el código "ya sabe" que necesita, sin esperar error) ----
-    // Calculados con la física del NEO, relación 11.45:1, sprocket de 44.6 mm y un carro de
-    // ~7 kg (por las fotos: carro de aluminio + la viga de madera montada en él).
+    // Calculados con la física del NEO, relación 11.45:1, sprocket de 44.6 mm y una carga de
+    // ~10 kg: carro + viga de madera (~7 kg, por fotos) + intake de 7 lb (3.2 kg).
     /** Volts para vencer la fricción (estimado). */
     public static final double kS = 0.30;
     /** Volts para SOSTENER el carro quieto contra la gravedad. Mídelo en el robot (ver doc). */
-    public static final double kG = 0.31;
+    public static final double kG = 0.45;
     /** Volts por cada 1 m/s de velocidad. 10.2 → a 0.8 m/s necesita ~8.2 V. */
     public static final double kV = 10.2;
     /** Volts por cada 1 m/s² de aceleración. */
-    public static final double kA = 0.03;
+    public static final double kA = 0.045;
 
     // ---- Perfil de movimiento (qué tan rápido sube) ----
     /** Velocidad máxima: 0.8 m/s (la máxima teórica con 12 V es ~1.18 m/s). */
@@ -150,5 +151,46 @@ public final class Constants {
     public static final double HEIGHT_LOW_METERS = 0.0;
     public static final double HEIGHT_MID_METERS = 0.65;
     public static final double HEIGHT_HIGH_METERS = 1.30;
+  }
+
+  // ==========================================================================================
+  //  INTAKE: 1 NEO que mueve 4 ruedas verdes con bandas (2 columnas que giran al revés)
+  // ==========================================================================================
+  public static final class IntakeConstants {
+    private IntakeConstants() {}
+
+    /** TODO: confirma el ID en REV Hardware Client (no puede ser 1 a 6). */
+    public static final int CAN_ID = 7;
+    /** Si al "agarrar" las ruedas empujan el cubo hacia AFUERA, cambia a true. */
+    public static final boolean INVERTED = false;
+    /** Vueltas del NEO por vuelta de las ruedas. TODO: cuenta dientes de poleas/engranes. */
+    public static final double GEAR_RATIO = 1.0;
+    public static final int CURRENT_LIMIT_AMPS = 30;
+
+    // ---- Voltajes (de 12) ----
+    /** Agarrar: 8 V. Si el cubo resbala, sube; si lo aplasta o rebota, baja. */
+    public static final double INTAKE_VOLTS = 8.0;
+    /** Soltar: -6 V (negativo = hacia afuera). */
+    public static final double OUTTAKE_VOLTS = -6.0;
+    /** Sostener el cubo ya agarrado: 1 V aprieta sin calentar el NEO. */
+    public static final double HOLD_VOLTS = 1.0;
+    /** Voltaje de la prueba en modo Test. */
+    public static final double TEST_VOLTS = 3.0;
+
+    // ---- Detección de cubo (por corriente) ----
+    /** Si al agarrar la corriente pasa 20 A ... */
+    public static final double PIECE_CURRENT_AMPS = 20.0;
+    /** ... y las ruedas van a menos de 1000 RPM ... */
+    public static final double PIECE_MAX_RPM = 1000.0;
+    /** ... durante 0.2 s seguidos, entonces "tiene pieza". */
+    public static final double PIECE_TIME_SECONDS = 0.2;
+
+    // ---- Medidas (para cálculos y para el doc) ----
+    /** El intake cuelga 41 cm hacia abajo desde donde se monta en el carro. */
+    public static final double LENGTH_DOWN_METERS = 0.41;
+    /** 7 lb = 3.2 kg (ya sumado al kG del elevador). */
+    public static final double MASS_KG = 3.2;
+    /** Cubos de 15 × 15 × 15 cm. */
+    public static final double CUBE_SIZE_METERS = 0.15;
   }
 }

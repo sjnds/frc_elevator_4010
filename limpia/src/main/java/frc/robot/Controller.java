@@ -5,6 +5,7 @@ import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.elevator.Elevator;
 import frc.robot.subsystems.elevator.ElevatorHeight;
+import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.tanque.Tank;
 
 public class Controller {
@@ -14,10 +15,11 @@ public class Controller {
 
   private final CommandXboxController driver = new CommandXboxController(DRIVER_PORT);
 
-  public Controller(Elevator elevator, Tank tank) {
+  public Controller(Elevator elevator, Tank tank, Intake intake) {
     configureTank(tank);
     configureElevator(elevator);
     configureMotorTest(tank, elevator);
+    configureIntake(intake);
   }
 
   private void configureMotorTest(Tank tank, Elevator elevator) {
@@ -33,6 +35,15 @@ public class Controller {
     test.and(driver.leftBumper()).and(driver.povDown()).whileTrue(tank.probarMotor(1, TEST_VOLTS));
     test.and(driver.rightBumper()).and(driver.povUp()).whileTrue(tank.probarMotor(2, TEST_VOLTS));
     test.and(driver.rightBumper()).and(driver.povDown()).whileTrue(tank.probarMotor(3, TEST_VOLTS));
+  }
+
+  private void configureIntake(Intake intake) {
+    Trigger teleop = RobotModeTriggers.teleop();
+    teleop.and(driver.rightBumper()).whileTrue(intake.agarrar());
+    teleop.and(driver.leftBumper()).whileTrue(intake.soltar());
+    RobotModeTriggers.test()
+        .and(driver.x())
+        .whileTrue(intake.probar(Constants.IntakeConstants.TEST_VOLTS));
   }
 
   private void configureTank(Tank tank) {
