@@ -1,0 +1,26 @@
+# Código final FRC 4010: elevador + tanque (versión LIMPIA)
+
+Esta carpeta es la que va al robot: mismo código que `comentada`, sin comentarios.
+Si quieres entender algo, búscalo en la carpeta `comentada`.
+
+- Todos los números (CAN IDs, inversiones, PID, feedforward, alturas) están en `src/main/java/frc/robot/Constants.java`.
+- Equipo: 9997 (`.wpilib/wpilib_preferences.json`). WPILib 2026.2.1 + REVLib 2026.0.5.
+- Pruebas: `WPILib: Test Robot Code` (11 pruebas).
+- Simulación: `WPILib: Simulate Robot Code` → Sim GUI.
+
+## Controles (puerto 0)
+| Control | Teleop |
+|---|---|
+| Stick izq. arriba/abajo | Avanzar / retroceder |
+| Stick der. izq/der | Girar |
+| A / B / Y | Elevador ABAJO / MEDIO / ARRIBA |
+| Gatillo der. / izq. | Elevador manual subir / bajar |
+| Start | Elevador = 0 m (carro hasta abajo) y quita el modo atasco |
+
+| Control | Modo Test (3 V) |
+|---|---|
+| LB + flecha arriba / abajo | Motor 1 / motor 2 (tanque izq.) |
+| RB + flecha arriba / abajo | Motor 3 / motor 4 (tanque der.) |
+| Flecha der. / izq. | Los 2 NEO del elevador +3 V / -3 V |
+| LB + flecha der. / izq. | Solo NEO 5 |
+| RB + flecha der. / izq. | Solo NEO 6 |
