@@ -90,15 +90,21 @@ public final class Constants {
     /**
      * Diámetro de paso del sprocket que jala la cadena, en metros.
      * Ejemplo: 22 dientes, cadena #25 (paso 0.25") → 0.25 / sin(180°/22) = 1.757" = 0.0446 m.
-     * TODO: cuenta los dientes del sprocket del elevador y confírmalo.
+     * CÓMO CONFIRMARLO SIN CONTAR DIENTES: con el carro hasta abajo prende el robot, súbelo
+     * hasta el tope en modo Test y lee "Elevador/Rotaciones motor" en SmartDashboard.
+     * Diámetro correcto = 1.36 × GEAR_RATIO / (π × rotaciones). Ejemplo: 111 rotaciones →
+     * 1.36 × 11.4545 / (3.1416 × 111) = 0.0447 m (este valor ya estaría bien).
+     * Si sale ~0.022 m, el elevador es de 2 etapas: pon STAGES = 2 y deja 0.0446.
      */
     public static final double SPROCKET_DIAMETER_METERS = 0.0446;
     /** 1 = una sola etapa (el carro sube lo mismo que la cadena). 2 = cascada de 2 etapas. */
     public static final int STAGES = 1;
     /** Altura más baja que puede pedir el código (0 = hasta abajo). */
     public static final double MIN_HEIGHT_METERS = 0.0;
-    /** TODO: mide el recorrido real del carro con una cinta y ponlo aquí. */
-    public static final double MAX_HEIGHT_METERS = 1.20;
+    /**
+     * Recorrido medido por Jacob: 136 cm. Dejamos 3 cm de margen para no pegar en el tope.
+     */
+    public static final double MAX_HEIGHT_METERS = 1.33;
     /** Amperes máximos por NEO (Iñaki usaba 30 A). */
     public static final int CURRENT_LIMIT_AMPS = 30;
 
@@ -112,15 +118,16 @@ public final class Constants {
     public static final double kD = 0.5; // frena un poco al llegar
 
     // ---- Feedforward (volts que el código "ya sabe" que necesita, sin esperar error) ----
-    // Calculados con la física del NEO, relación 11.45:1, sprocket de 44.6 mm y carro de ~5 kg.
+    // Calculados con la física del NEO, relación 11.45:1, sprocket de 44.6 mm y un carro de
+    // ~7 kg (por las fotos: carro de aluminio + la viga de madera montada en él).
     /** Volts para vencer la fricción (estimado). */
     public static final double kS = 0.30;
     /** Volts para SOSTENER el carro quieto contra la gravedad. Mídelo en el robot (ver doc). */
-    public static final double kG = 0.22;
+    public static final double kG = 0.31;
     /** Volts por cada 1 m/s de velocidad. 10.2 → a 0.8 m/s necesita ~8.2 V. */
     public static final double kV = 10.2;
     /** Volts por cada 1 m/s² de aceleración. */
-    public static final double kA = 0.02;
+    public static final double kA = 0.03;
 
     // ---- Perfil de movimiento (qué tan rápido sube) ----
     /** Velocidad máxima: 0.8 m/s (la máxima teórica con 12 V es ~1.18 m/s). */
@@ -141,7 +148,7 @@ public final class Constants {
 
     // ---- Alturas con nombre (botones A / B / Y) ----
     public static final double HEIGHT_LOW_METERS = 0.0;
-    public static final double HEIGHT_MID_METERS = 0.55;
-    public static final double HEIGHT_HIGH_METERS = 1.10;
+    public static final double HEIGHT_MID_METERS = 0.65;
+    public static final double HEIGHT_HIGH_METERS = 1.30;
   }
 }

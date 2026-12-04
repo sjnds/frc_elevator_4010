@@ -249,6 +249,9 @@ public class Elevator extends SubsystemBase {
     goalMarker.setLength(Math.max(0.05, goal.position));
 
     SmartDashboard.putNumber("Elevador/Altura (m)", inputs.positionMeters);
+    // Vueltas del NEO 5 desde el 0: sirve para calibrar el sprocket (ver Constants).
+    SmartDashboard.putNumber(
+        "Elevador/Rotaciones motor", inputs.positionMeters / cfg.metersPerMotorRotation());
     SmartDashboard.putNumber("Elevador/Objetivo (m)", goal.position);
     SmartDashboard.putNumber("Elevador/Setpoint perfil (m)", setpoint.position);
     SmartDashboard.putNumber("Elevador/Velocidad (m/s)", inputs.velocityMps);

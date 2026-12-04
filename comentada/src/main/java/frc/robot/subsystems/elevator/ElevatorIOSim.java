@@ -12,7 +12,7 @@ import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 public class ElevatorIOSim implements ElevatorIO {
 
   private static final double LOOP_SECONDS = 0.02;
-  private static final double CARRIAGE_MASS_KG = 5.0; // TODO aproximado
+  private static final double CARRIAGE_MASS_KG = 7.0; // estimado por fotos (carro + viga de madera)
 
   private final ElevatorSim sim;
   private final PIDController pid; // imita el PID del SPARK MAX (aquí en volts)

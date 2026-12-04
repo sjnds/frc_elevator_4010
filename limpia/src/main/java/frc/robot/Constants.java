@@ -51,7 +51,7 @@ public final class Constants {
 
     public static final double MIN_HEIGHT_METERS = 0.0;
 
-    public static final double MAX_HEIGHT_METERS = 1.20;
+    public static final double MAX_HEIGHT_METERS = 1.33;
 
     public static final int CURRENT_LIMIT_AMPS = 30;
 
@@ -61,11 +61,11 @@ public final class Constants {
 
     public static final double kS = 0.30;
 
-    public static final double kG = 0.22;
+    public static final double kG = 0.31;
 
     public static final double kV = 10.2;
 
-    public static final double kA = 0.02;
+    public static final double kA = 0.03;
 
     public static final double MAX_VELOCITY_MPS = 0.8;
 
@@ -81,7 +81,7 @@ public final class Constants {
     public static final double TEST_VOLTS = 3.0;
 
     public static final double HEIGHT_LOW_METERS = 0.0;
-    public static final double HEIGHT_MID_METERS = 0.55;
-    public static final double HEIGHT_HIGH_METERS = 1.10;
+    public static final double HEIGHT_MID_METERS = 0.65;
+    public static final double HEIGHT_HIGH_METERS = 1.30;
   }
 }
