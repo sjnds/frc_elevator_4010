@@ -60,6 +60,11 @@ public class Intake extends SubsystemBase {
     SmartDashboard.putNumber("Intake/Volts", inputs.appliedVolts);
     SmartDashboard.putNumber("Intake/Amperes", inputs.currentAmps);
     SmartDashboard.putNumber("Intake/RPM", inputs.velocityRpm);
+
+    SmartDashboard.putNumber(
+        "Intake/Velocidad rueda (m/s)",
+        inputs.velocityRpm / IntakeConstants.GEAR_RATIO
+            * Math.PI * IntakeConstants.WHEEL_DIAMETER_METERS / 60.0);
     SmartDashboard.putNumber("Intake/Temp (C)", inputs.tempCelsius);
     SmartDashboard.putBoolean("Intake/NEO contesta por CAN", inputs.configOk);
   }

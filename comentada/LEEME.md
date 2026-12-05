@@ -14,6 +14,7 @@ Para poner en el robot puedes usar esta o la carpeta `limpia` (mismo código, si
 | Stick izq. arriba/abajo | Avanzar / retroceder |
 | Stick der. izq/der | Girar |
 | A / B / Y | Elevador ABAJO / MEDIO / ARRIBA |
+| X | Elevador a PISO (0.50 m, para agarrar cubos del piso) |
 | Gatillo der. / izq. | Elevador manual subir / bajar |
 | Start | Elevador = 0 m (carro hasta abajo) y quita el modo atasco |
 | RB (mantener) | Intake agarrar cubo (al detectarlo se queda sosteniéndolo) |
@@ -26,4 +27,4 @@ Para poner en el robot puedes usar esta o la carpeta `limpia` (mismo código, si
 | Flecha der. / izq. | Los 2 NEO del elevador +3 V / -3 V |
 | LB + flecha der. / izq. | Solo NEO 5 |
 | RB + flecha der. / izq. | Solo NEO 6 |
-| X | NEO del intake +3 V |
+| X (en Test) | NEO del intake +3 V |

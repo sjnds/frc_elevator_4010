@@ -81,6 +81,8 @@ public final class Constants {
     public static final double TEST_VOLTS = 3.0;
 
     public static final double HEIGHT_LOW_METERS = 0.0;
+
+    public static final double HEIGHT_FLOOR_PICKUP_METERS = 0.50;
     public static final double HEIGHT_MID_METERS = 0.65;
     public static final double HEIGHT_HIGH_METERS = 1.30;
   }
@@ -90,7 +92,7 @@ public final class Constants {
 
     public static final int CAN_ID = 7;
 
-    public static final boolean INVERTED = false;
+    public static final boolean INVERTED = true;
 
     public static final double GEAR_RATIO = 1.0;
     public static final int CURRENT_LIMIT_AMPS = 30;
@@ -109,7 +111,19 @@ public final class Constants {
 
     public static final double PIECE_TIME_SECONDS = 0.2;
 
-    public static final double LENGTH_DOWN_METERS = 0.41;
+    public static final double LENGTH_METERS = 0.41;
+    public static final double WIDTH_METERS = 0.32;
+
+    public static final double WHEEL_DIAMETER_METERS = 0.11;
+
+    public static final double MOUNT_PLATE_METERS = 0.15;
+
+    public static final double WHEELS_BOTTOM_AT_TOP_METERS = 0.90;
+
+    public static final double HEAD_AT_TOP_METERS = 1.17;
+
+    public static final double FLOOR_PICKUP_ELEVATOR_HEIGHT_METERS =
+        1.36 - WHEELS_BOTTOM_AT_TOP_METERS + 0.04;
 
     public static final double MASS_KG = 3.2;
 

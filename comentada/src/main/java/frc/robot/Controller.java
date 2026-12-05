@@ -17,6 +17,7 @@ import frc.robot.subsystems.tanque.Tank;
  * Stick izquierdo (arriba/abajo)  avanzar / retroceder
  * Stick derecho (izq/der)         girar
  * A / B / Y                       elevador ABAJO / MEDIO / ARRIBA
+ * X                               elevador a PISO (altura para agarrar cubos del piso)
  * Gatillo derecho / izquierdo     elevador manual subir / bajar
  * Start                           re-zerear elevador (solo con el carro abajo)
  * RB (mantener)                   intake agarrar cubo (se queda sosteniéndolo)
@@ -73,6 +74,8 @@ public class Controller {
     Trigger teleop = RobotModeTriggers.teleop();
     teleop.and(driver.rightBumper()).whileTrue(intake.agarrar());
     teleop.and(driver.leftBumper()).whileTrue(intake.soltar());
+    // X en Teleop: bajar el elevador a la altura de agarrar del piso.
+    // (En modo Test, X prueba el NEO del intake; por eso va separado por modo.)
     RobotModeTriggers.test()
         .and(driver.x())
         .whileTrue(intake.probar(Constants.IntakeConstants.TEST_VOLTS));
@@ -89,6 +92,7 @@ public class Controller {
     driver.a().onTrue(elevator.goTo(ElevatorHeight.ABAJO));
     driver.b().onTrue(elevator.goTo(ElevatorHeight.MEDIO));
     driver.y().onTrue(elevator.goTo(ElevatorHeight.ARRIBA));
+    RobotModeTriggers.teleop().and(driver.x()).onTrue(elevator.goTo(ElevatorHeight.PISO));
 
     // Gatillos: así el manual del elevador no choca con los sticks del tanque.
     Trigger manual =

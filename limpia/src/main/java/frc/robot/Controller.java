@@ -41,6 +41,7 @@ public class Controller {
     Trigger teleop = RobotModeTriggers.teleop();
     teleop.and(driver.rightBumper()).whileTrue(intake.agarrar());
     teleop.and(driver.leftBumper()).whileTrue(intake.soltar());
+
     RobotModeTriggers.test()
         .and(driver.x())
         .whileTrue(intake.probar(Constants.IntakeConstants.TEST_VOLTS));
@@ -54,6 +55,7 @@ public class Controller {
     driver.a().onTrue(elevator.goTo(ElevatorHeight.ABAJO));
     driver.b().onTrue(elevator.goTo(ElevatorHeight.MEDIO));
     driver.y().onTrue(elevator.goTo(ElevatorHeight.ARRIBA));
+    RobotModeTriggers.teleop().and(driver.x()).onTrue(elevator.goTo(ElevatorHeight.PISO));
 
     Trigger manual =
         driver

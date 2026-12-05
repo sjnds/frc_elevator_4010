@@ -149,6 +149,8 @@ public final class Constants {
 
     // ---- Alturas con nombre (botones A / B / Y) ----
     public static final double HEIGHT_LOW_METERS = 0.0;
+    /** Altura para agarrar del piso (botón X): ver IntakeConstants. */
+    public static final double HEIGHT_FLOOR_PICKUP_METERS = 0.50;
     public static final double HEIGHT_MID_METERS = 0.65;
     public static final double HEIGHT_HIGH_METERS = 1.30;
   }
@@ -161,8 +163,13 @@ public final class Constants {
 
     /** TODO: confirma el ID en REV Hardware Client (no puede ser 1 a 6). */
     public static final int CAN_ID = 7;
-    /** Si al "agarrar" las ruedas empujan el cubo hacia AFUERA, cambia a true. */
-    public static final boolean INVERTED = false;
+    /**
+     * Jacob: el NEO en sentido HORARIO agarra y ANTIHORARIO suelta.
+     * Un SPARK MAX sin invertir gira ANTIHORARIO (visto de frente al eje) con voltaje positivo.
+     * Como en el código "positivo = agarrar", lo invertimos para que positivo = horario.
+     * Si al probar con X (modo Test) las ruedas empujan el cubo hacia afuera, cambia a false.
+     */
+    public static final boolean INVERTED = true;
     /** Vueltas del NEO por vuelta de las ruedas. TODO: cuenta dientes de poleas/engranes. */
     public static final double GEAR_RATIO = 1.0;
     public static final int CURRENT_LIMIT_AMPS = 30;
@@ -186,8 +193,26 @@ public final class Constants {
     public static final double PIECE_TIME_SECONDS = 0.2;
 
     // ---- Medidas (para cálculos y para el doc) ----
-    /** El intake cuelga 41 cm hacia abajo desde donde se monta en el carro. */
-    public static final double LENGTH_DOWN_METERS = 0.41;
+    /** La garra mide 41 cm de largo y 32 cm de ancho. */
+    public static final double LENGTH_METERS = 0.41;
+    public static final double WIDTH_METERS = 0.32;
+    /** Ruedas verdes de ~11 cm de diámetro. */
+    public static final double WHEEL_DIAMETER_METERS = 0.11;
+    /** Placa de montaje en el carro: 15 cm. */
+    public static final double MOUNT_PLATE_METERS = 0.15;
+
+    // ---- Alturas medidas con el elevador HASTA ARRIBA (136 cm de recorrido) ----
+    /** Parte de abajo de las ruedas al piso: 90 cm. */
+    public static final double WHEELS_BOTTOM_AT_TOP_METERS = 0.90;
+    /** Parte de arriba del mecanismo ("cabeza") al piso: 117 cm. */
+    public static final double HEAD_AT_TOP_METERS = 1.17;
+    /**
+     * Altura del ELEVADOR para agarrar un cubo del piso: que la parte de abajo de las ruedas
+     * quede a 4 cm del piso (las ruedas de 11 cm quedan a media altura del cubo de 15 cm).
+     * 1.36 - 0.90 + 0.04 = 0.50 m. TODO: confírmalo en el robot.
+     */
+    public static final double FLOOR_PICKUP_ELEVATOR_HEIGHT_METERS =
+        1.36 - WHEELS_BOTTOM_AT_TOP_METERS + 0.04;
     /** 7 lb = 3.2 kg (ya sumado al kG del elevador). */
     public static final double MASS_KG = 3.2;
     /** Cubos de 15 × 15 × 15 cm. */
