@@ -4,11 +4,11 @@ Esta carpeta es `limpia` migrada a **WPILib 2027 Beta 1** (GradleRIO `2027.1-1.0
 y **REVLib 2027.0.0-alpha-9**, para el controlador **Systemcore**. La carpeta `limpia` original
 (2026, roboRIO) no se tocó.
 
-> Estado: compila (revisado contra el código fuente de WPILib 2027 Beta 1 y REVLib alpha-9) y
-> pasa las pruebas unitarias. Todavía no se ha probado en un Systemcore real ni con Gradle
-> (hace falta instalar WPILib 2027 Beta). REVLib alpha-9 fue hecho para WPILib alpha 7: si
-> Gradle se queja, actualiza REVLib desde *Manage Vendor Libraries* cuando REV saque la versión
-> para la beta.
+> Estado: el código compila (revisado con `javac` contra el código fuente de WPILib 2027 Beta 1
+> y el jar de REVLib alpha-9) y pasan las 12 pruebas. **Gradle todavía no lo acepta**: GradleRIO
+> 2027.1-1.0-beta rechaza REVLib 2027.0.0-alpha-9 porque usa el campo viejo `wpilibYear`. Hay que
+> esperar a que REV publique REVLib para la Beta y actualizarlo en *Manage Vendor Libraries*.
+> No edites `REVLib.json` a mano: GradleRIO avisa que eso se rompe en el robot.
 
 Cambios principales respecto a 2026:
 
