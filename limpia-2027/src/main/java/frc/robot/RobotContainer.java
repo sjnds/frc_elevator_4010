@@ -65,7 +65,8 @@ public class RobotContainer {
   }
 
   private void configureAutos() {
-    defaultAuto = addAuto("Nada", Commands.none());
+    defaultAuto = Commands.none();
+    addAuto("Nada", defaultAuto);
     addAuto("Avanzar 2 s", tank.driveForSeconds(0.4, 2.0));
     addAuto(
         "Elevador medio y abajo",
@@ -85,9 +86,8 @@ public class RobotContainer {
     RobotState.publishOpModes();
   }
 
-  private Command addAuto(String nombre, Command comando) {
+  private void addAuto(String nombre, Command comando) {
     autos.put(RobotState.addOpMode(RobotMode.AUTONOMOUS, nombre), comando);
-    return comando;
   }
 
   public Command getAutonomousCommand() {
