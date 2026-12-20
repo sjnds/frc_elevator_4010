@@ -1,71 +1,37 @@
 package frc.robot.subsystems.intake;
 
+import frc.lib.mechanism.RollerMechanism;
+import frc.lib.motor.MotorConfig;
+import frc.lib.motor.MotorIO;
 import frc.robot.Constants.IntakeConstants;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.SubsystemBase;
-import org.wpilib.command2.button.Trigger;
-import org.wpilib.math.filter.Debouncer;
-import org.wpilib.telemetry.Telemetry;
+import org.wpilib.math.util.UnitConversions;
 
-public class Intake extends SubsystemBase {
-  private final IntakeIO io;
-  private final IntakeIO.IntakeIOInputs inputs = new IntakeIO.IntakeIOInputs();
-  private final Debouncer pieceDebouncer =
-      new Debouncer(IntakeConstants.PIECE_TIME_SECONDS, Debouncer.DebounceType.RISING);
-  private boolean hasPiece = false;
-  private boolean intaking = false;
+/**
+ * El intake de ROBOT1: un NEO que agarra el cubo y lo detecta por corriente. La lógica vive en
+ * {@link RollerMechanism}.
+ */
+public class Intake extends RollerMechanism {
+  /** Un NEO; posición en radianes de la rueda. */
+  public static final MotorConfig MOTOR =
+      MotorConfig.single(
+          "Intake",
+          IntakeConstants.CAN_ID,
+          IntakeConstants.INVERTED,
+          IntakeConstants.CURRENT_LIMIT_AMPS,
+          MotorConfig.angular(IntakeConstants.GEAR_RATIO));
 
-  public final Trigger tienePieza = new Trigger(() -> hasPiece);
+  public static final Config CONFIG =
+      new Config(
+          "Intake",
+          IntakeConstants.INTAKE_VOLTS,
+          IntakeConstants.OUTTAKE_VOLTS,
+          IntakeConstants.HOLD_VOLTS,
+          IntakeConstants.PIECE_CURRENT_AMPS,
+          UnitConversions.rotationsPerMinuteToRadiansPerSecond(IntakeConstants.PIECE_MAX_RPM)
+              / IntakeConstants.GEAR_RATIO,
+          IntakeConstants.PIECE_TIME_SECONDS);
 
-  public Intake(IntakeIO io) {
-    this.io = io;
-
-    setDefaultCommand(
-        run(() -> io.setVoltage(hasPiece ? IntakeConstants.HOLD_VOLTS : 0.0))
-            .withName("Intake sostener"));
-  }
-
-  public Command agarrar() {
-    return startRun(
-            () -> intaking = true,
-            () -> io.setVoltage(hasPiece ? IntakeConstants.HOLD_VOLTS : IntakeConstants.INTAKE_VOLTS))
-        .finallyDo(() -> intaking = false)
-        .withName("Intake agarrar");
-  }
-
-  public Command soltar() {
-    return startRun(() -> hasPiece = false, () -> io.setVoltage(IntakeConstants.OUTTAKE_VOLTS))
-        .withName("Intake soltar");
-  }
-
-  public Command probar(double volts) {
-    return run(() -> io.setVoltage(volts)).finallyDo(io::stop).withName("Intake prueba");
-  }
-
-  public boolean hasPiece() {
-    return hasPiece;
-  }
-
-  @Override
-  public void periodic() {
-    io.updateInputs(inputs);
-    boolean atorado =
-        intaking
-            && inputs.currentAmps > IntakeConstants.PIECE_CURRENT_AMPS
-            && Math.abs(inputs.velocityRpm) < IntakeConstants.PIECE_MAX_RPM;
-    if (pieceDebouncer.calculate(atorado)) {
-      hasPiece = true;
-    }
-    Telemetry.log("Intake/Tiene pieza", hasPiece);
-    Telemetry.log("Intake/Volts", inputs.appliedVolts);
-    Telemetry.log("Intake/Amperes", inputs.currentAmps);
-    Telemetry.log("Intake/RPM", inputs.velocityRpm);
-
-    Telemetry.log(
-        "Intake/Velocidad rueda (m/s)",
-        inputs.velocityRpm / IntakeConstants.GEAR_RATIO
-            * Math.PI * IntakeConstants.WHEEL_DIAMETER_METERS / 60.0);
-    Telemetry.log("Intake/Temp (C)", inputs.tempCelsius);
-    Telemetry.log("Intake/NEO contesta por CAN", inputs.configOk);
+  public Intake(MotorIO io) {
+    super(io, CONFIG);
   }
 }

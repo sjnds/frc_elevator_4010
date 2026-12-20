@@ -1,6 +1,11 @@
 package frc.robot.subsystems.elevator;
 
+import frc.lib.mechanism.Gravity;
+import frc.lib.mechanism.PositionMechanismConfig;
+import frc.lib.motor.MotorConfig;
+import frc.lib.motor.PidGains;
 import frc.robot.Constants.ElevatorConstants;
+import java.util.List;
 
 public record ElevatorConfig(
 
@@ -55,6 +60,35 @@ public record ElevatorConfig(
 
   public double metersPerMotorRotation() {
     return Math.PI * drumDiameterMeters * stageMultiplier / gearRatio;
+  }
+
+  /** Los dos NEO como un grupo de la librería: líder (ID 5) y seguidor (ID 6). */
+  public MotorConfig motorConfig() {
+    return new MotorConfig(
+        "Elevador",
+        leaderCanId,
+        leaderInverted,
+        currentLimitAmps,
+        true,
+        metersPerMotorRotation(),
+        List.of(new MotorConfig.Follower(followerCanId, followerInverted)));
+  }
+
+  public PidGains pidGains() {
+    return new PidGains(kP, kI, kD);
+  }
+
+  /** El elevador como mecanismo de posición genérico de la librería. */
+  public PositionMechanismConfig mechanismConfig() {
+    return PositionMechanismConfig.builder("Elevador")
+        .limits(minHeightMeters, maxHeightMeters)
+        .motion(maxVelocityMps, maxAccelerationMps2)
+        .tolerance(toleranceMeters)
+        .feedforward(kS, kG, kV, kA)
+        .gravity(Gravity.CONSTANT)
+        .manualMaxVolts(manualMaxVolts)
+        .stall(stallCurrentAmps, 0.02, stallTimeSeconds)
+        .build();
   }
 
   public double clampHeight(double heightMeters) {
