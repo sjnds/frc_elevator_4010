@@ -1,0 +1,17 @@
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
+
+package frc.robot;
+
+import org.wpilib.framework.RobotBase;
+
+// [2027] Igual que en 2026, solo cambió el paquete: edu.wpi.first.wpilibj.RobotBase ahora es
+// org.wpilib.framework.RobotBase.
+public final class Main {
+  private Main() {}
+
+  public static void main(String... args) {
+    RobotBase.startRobot(Robot::new);
+  }
+}
