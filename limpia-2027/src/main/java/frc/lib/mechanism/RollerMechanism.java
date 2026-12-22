@@ -80,6 +80,17 @@ public class RollerMechanism extends SubsystemBase {
         .withName(cfg.name() + " soltar");
   }
 
+  /**
+   * Sostiene la pieza hasta que {@code listo} sea verdadero y entonces la suelta. Una vez que empezó a
+   * soltar ya no se detiene, aunque {@code listo} vuelva a ser falso.
+   */
+  public Command soltarCuando(BooleanSupplier listo) {
+    return run(() -> io.setVoltage(hasPiece ? cfg.holdVolts() : 0.0))
+        .until(listo)
+        .andThen(soltar())
+        .withName(cfg.name() + " soltar cuando este listo");
+  }
+
   public Command probar(double volts) {
     return run(() -> io.setVoltage(volts)).finallyDo(io::stop).withName(cfg.name() + " prueba");
   }

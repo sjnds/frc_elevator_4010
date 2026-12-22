@@ -6,6 +6,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.IntakeConstants;
+import java.util.function.BooleanSupplier;
 
 /**
  * Intake: las ruedas verdes del carro que agarran cubos de 15 × 15 × 15 cm.
@@ -50,6 +51,17 @@ public class Intake extends SubsystemBase {
   public Command soltar() {
     return startRun(() -> hasPiece = false, () -> io.setVoltage(IntakeConstants.OUTTAKE_VOLTS))
         .withName("Intake soltar");
+  }
+
+  // Soltar con permiso: mientras listo sea false, sigue sosteniendo el cubo. En cuanto es true,
+  // suelta, y ya no se detiene aunque el elevador se mueva un poco al salir el cubo.
+  // Si quitas el dedo antes de que esté listo, el cubo se queda en el intake.
+  // Ejemplo: intake.soltarCuando(elevator.atGoal). Idea tomada del robot 2025 de 2910.
+  public Command soltarCuando(BooleanSupplier listo) {
+    return run(() -> io.setVoltage(hasPiece ? IntakeConstants.HOLD_VOLTS : 0.0))
+        .until(listo)
+        .andThen(soltar())
+        .withName("Intake soltar cuando este listo");
   }
 
   // Modo Test: voltaje directo para ver si el NEO gira y hacia dónde.

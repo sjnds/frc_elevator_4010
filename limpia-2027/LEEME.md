@@ -37,7 +37,8 @@ Cambios principales respecto a 2026:
 | Gatillo der. / izq. | Elevador manual subir / bajar |
 | Menu (antes Start) | Elevador = 0 m (carro hasta abajo) y quita el modo atasco |
 | RB (mantener) | Intake agarrar cubo (al detectarlo se queda sosteniéndolo) |
-| LB (mantener) | Intake soltar cubo |
+| LB (mantener) | Intake soltar cubo, en cuanto el elevador llega a su altura |
+| LB + View (antes Back) | Soltar ya, sin esperar al elevador (emergencia) |
 
 | Control | Modo Utility, antes Test (3 V) |
 |---|---|

@@ -21,7 +21,8 @@ import frc.robot.subsystems.tanque.Tank;
  * Gatillo derecho / izquierdo     elevador manual subir / bajar
  * Start                           re-zerear elevador (solo con el carro abajo)
  * RB (mantener)                   intake agarrar cubo (se queda sosteniéndolo)
- * LB (mantener)                   intake soltar cubo
+ * LB (mantener)                   intake soltar cubo cuando el elevador ya llegó a su altura
+ * LB + Back                       soltar YA, sin esperar al elevador (emergencia)
  *
  * MODO TEST del Driver Station (probar un motor del tanque a la vez, 3 V):
  * LB + flecha arriba   motor 1 (izq adelante)     RB + flecha arriba   motor 3 (der adelante)
@@ -42,7 +43,7 @@ public class Controller {
     configureTank(tank);
     configureElevator(elevator);
     configureMotorTest(tank, elevator);
-    configureIntake(intake);
+    configureIntake(intake, elevator);
   }
 
   /** Solo en modo Test: cada combinación mueve UN motor para ver cuál falla o va al revés. */
@@ -69,11 +70,17 @@ public class Controller {
   // Los sticks dan -1 (arriba) a +1 (abajo), por eso se usa el signo menos: arriba = avanzar.
   // Intake, solo en Teleop (en Test los bumpers se usan para probar motores).
   // RB = agarrar mientras lo aprietas (al detectar el cubo baja solo a "sostener").
-  // LB = soltar mientras lo aprietas. X en modo Test = probar el NEO del intake a 3 V.
-  private void configureIntake(Intake intake) {
+  // LB = soltar mientras lo aprietas, pero espera a que el elevador llegue.
+  // X en modo Test = probar el NEO del intake a 3 V.
+  private void configureIntake(Intake intake, Elevator elevator) {
     Trigger teleop = RobotModeTriggers.teleop();
     teleop.and(driver.rightBumper()).whileTrue(intake.agarrar());
-    teleop.and(driver.leftBumper()).whileTrue(intake.soltar());
+    // LB no suelta a ciegas: espera a que el elevador llegue a su altura (elevator.atGoal).
+    // LB + Back = soltar YA, por si el elevador se atora o se queda corto y nunca llega.
+    // .or(...) = basta con que se cumpla UNA de las dos.
+    teleop
+        .and(driver.leftBumper())
+        .whileTrue(intake.soltarCuando(elevator.atGoal.or(driver.back())));
     // X en Teleop: bajar el elevador a la altura de agarrar del piso.
     // (En modo Test, X prueba el NEO del intake; por eso va separado por modo.)
     RobotModeTriggers.test()

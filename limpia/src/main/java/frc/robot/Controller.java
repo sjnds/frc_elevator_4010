@@ -19,7 +19,7 @@ public class Controller {
     configureTank(tank);
     configureElevator(elevator);
     configureMotorTest(tank, elevator);
-    configureIntake(intake);
+    configureIntake(intake, elevator);
   }
 
   private void configureMotorTest(Tank tank, Elevator elevator) {
@@ -37,10 +37,12 @@ public class Controller {
     test.and(driver.rightBumper()).and(driver.povDown()).whileTrue(tank.probarMotor(3, TEST_VOLTS));
   }
 
-  private void configureIntake(Intake intake) {
+  private void configureIntake(Intake intake, Elevator elevator) {
     Trigger teleop = RobotModeTriggers.teleop();
     teleop.and(driver.rightBumper()).whileTrue(intake.agarrar());
-    teleop.and(driver.leftBumper()).whileTrue(intake.soltar());
+    teleop
+        .and(driver.leftBumper())
+        .whileTrue(intake.soltarCuando(elevator.atGoal.or(driver.back())));
 
     RobotModeTriggers.test()
         .and(driver.x())

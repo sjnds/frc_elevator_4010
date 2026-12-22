@@ -6,6 +6,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.IntakeConstants;
+import java.util.function.BooleanSupplier;
 
 public class Intake extends SubsystemBase {
   private final IntakeIO io;
@@ -36,6 +37,13 @@ public class Intake extends SubsystemBase {
   public Command soltar() {
     return startRun(() -> hasPiece = false, () -> io.setVoltage(IntakeConstants.OUTTAKE_VOLTS))
         .withName("Intake soltar");
+  }
+
+  public Command soltarCuando(BooleanSupplier listo) {
+    return run(() -> io.setVoltage(hasPiece ? IntakeConstants.HOLD_VOLTS : 0.0))
+        .until(listo)
+        .andThen(soltar())
+        .withName("Intake soltar cuando este listo");
   }
 
   public Command probar(double volts) {

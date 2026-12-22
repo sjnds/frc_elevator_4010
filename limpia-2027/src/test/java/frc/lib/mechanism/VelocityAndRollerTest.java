@@ -81,6 +81,25 @@ class VelocityAndRollerTest {
   }
 
   @Test
+  void soltarCuandoEsperaElPermiso() {
+    boolean[] listo = {false};
+    RollerMechanism r = rodillo();
+    rollerSim.setBlocked(true);
+    SimHarness.schedule(r.agarrarHastaTener());
+    SimHarness.runFor(0.5);
+    SimHarness.schedule(r.soltarCuando(() -> listo[0]));
+    SimHarness.runFor(0.3);
+    assertTrue(r.hasPiece(), "no debe soltar sin permiso");
+    assertEquals(1.0, r.inputs().appliedVolts, 1e-9, "mientras espera, sostiene");
+    listo[0] = true;
+    SimHarness.runFor(0.1);
+    listo[0] = false;
+    SimHarness.runFor(0.1);
+    assertFalse(r.hasPiece());
+    assertEquals(-6.0, r.inputs().appliedVolts, 1e-9, "ya empezó a soltar: no se detiene");
+  }
+
+  @Test
   void conSensorUsaElSensor() {
     boolean[] sensor = {false};
     RollerMechanism r =
