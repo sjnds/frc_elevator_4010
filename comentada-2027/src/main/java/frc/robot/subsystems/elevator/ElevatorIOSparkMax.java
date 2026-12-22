@@ -79,7 +79,7 @@ public class ElevatorIOSparkMax implements ElevatorIO {
 
   // Cada 20 ms: lee el encoder, calcula el PID (si está en modo posición) y manda el voltaje a
   // los DOS NEO. PID: volts = kP × error + kD × (cambio del error); luego se suma el feedforward.
-  // Ejemplo: objetivo 0.50 m, está en 0.45 m → error 0.05 → 20 × 0.05 = 1 V + kG 0.22 V = 1.22 V.
+  // Ejemplo: objetivo 0.50 m, está en 0.45 m → error 0.05 → 20 × 0.05 = 1 V + kG 0.45 V = 1.45 V.
   @Override
   public void updateInputs(ElevatorIOInputs inputs) {
     // [2027] El encoder da rotaciones del motor. Rotaciones × metros por rotación = altura.

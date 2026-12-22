@@ -94,7 +94,7 @@ public class Controller {
 
   // onTrue(cmd) = arranca el comando UNA vez al apretar (no hay que dejarlo apretado).
   // whileTrue(cmd) = corre mientras está apretado.
-  // Ejemplo: B → onTrue(goTo(MEDIO)): aprietas una vez y el elevador sube solo hasta 0.55 m.
+  // Ejemplo: B → onTrue(goTo(MEDIO)): aprietas una vez y el elevador sube solo hasta 0.65 m.
   private void configureElevator(Elevator elevator) {
     driver.a().onTrue(elevator.goTo(ElevatorHeight.ABAJO));
     driver.b().onTrue(elevator.goTo(ElevatorHeight.MEDIO));

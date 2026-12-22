@@ -4,7 +4,7 @@ import frc.robot.Constants.ElevatorConstants;
 
 /**
  * Alturas con nombre para los botones. Un {@code enum} es una lista fija de opciones:
- * {@code ElevatorHeight.MEDIO} es más claro que escribir 0.55 en todos lados.
+ * {@code ElevatorHeight.MEDIO} es más claro que escribir 0.65 en todos lados.
  *
  * <p>Ejemplo: agregar una altura "CARGA" de 0.30 m = agregar la línea {@code CARGA(0.30),}.
  */

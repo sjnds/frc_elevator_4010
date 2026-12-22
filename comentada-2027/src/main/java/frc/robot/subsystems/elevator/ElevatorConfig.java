@@ -23,7 +23,7 @@ public record ElevatorConfig(
     // ---- Límites ----
     double minHeightMeters,
     double maxHeightMeters,
-    // ---- PID dentro del SPARK MAX (salida -1..1 por metro de error) ----
+    // ---- PID (volts por metro de error). [2027] Corre en el Systemcore cada 20 ms, no en el SPARK ----
     double kP,
     double kI,
     double kD,
